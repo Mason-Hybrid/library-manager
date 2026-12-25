@@ -1,0 +1,5 @@
+spring:
+  flyway:
+    clean-disabled: false
+library:
+  expire-holds-ms: 3600000

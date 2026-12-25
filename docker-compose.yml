@@ -1,0 +1,42 @@
+# Một máy chủ: Nginx + ứng dụng Spring Boot + PostgreSQL (Bảng 3.19, 3.20)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: thuvien
+      POSTGRES_USER: ${DB_USER:-thuvien}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-thuvien}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-thuvien} -d thuvien"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/thuvien
+      DB_USER: ${DB_USER:-thuvien}
+      DB_PASSWORD: ${DB_PASSWORD:-thuvien}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 60s          # kiểm tra sức khỏe mỗi phút
+      start_period: 60s
+    restart: unless-stopped   # tự khởi động lại khi tiến trình dừng (QAS-02)
+
+  web:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-8088}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,0 +1,30 @@
+server:
+  port: 8080
+  shutdown: graceful
+spring:
+  application:
+    name: thuvien
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/thuvien}
+    username: ${DB_USER:thuvien}
+    password: ${DB_PASSWORD:thuvien}
+    hikari:
+      maximum-pool-size: ${DB_POOL:20}
+      # Thời gian chờ khóa 3 giây (mục 3.3.3); quá thời gian thì hủy giao dịch, trả MSG 08 / MSG 22
+      connection-init-sql: SET lock_timeout = '3s'
+  flyway:
+    enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+library:
+  session-idle-minutes: 30
+  expire-holds-ms: 900000
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+logging:
+  pattern:
+    console: '{"t":"%d{ISO8601}","level":"%p","logger":"%logger{36}","msg":"%replace(%m){"\"","\\\""}"}%n'
