@@ -176,6 +176,36 @@ class FunctionalTestCasesIT extends AbstractIT {
     void reconcileOk() {
         reservations.place(readerId("SV005"), "T02", "sv005");
         assertThat(circulation.reconcile()).allMatch(ICirculationService.ReconcileRow::ok);
+        assertThat(circulation.reconcile()).anyMatch(r -> r.titleId().equals("T07") && r.readOnly() == 2);
         assertThat(OffsetDateTime.now()).isNotNull();
+    }
+
+    @Test @DisplayName("UC-01 Ký tự đặc biệt % trong từ khóa được escape")
+    void searchEscapesWildcard() {
+        assertThat(catalog.searchTitles("%", null)).isEmpty();
+    }
+
+    @Test @DisplayName("UC-07 Kiểm tra MSG 01, MSG 02, MSG 05")
+    void reservationExtraMsgs() {
+        assertMsg(() -> reservations.place(readerId("SV005"), "T999", "sv005"), "MSG 01");
+        assertMsg(() -> reservations.place(readerId("SV005"), "T07", "sv005"), "MSG 02");
+        assertMsg(() -> reservations.place(readerId("SV003"), "T02", "sv003"), "MSG 05");
+    }
+
+    @Test @DisplayName("UC-04 Phiếu đặt hết hạn tại quầy: tự chuyển EXPIRED, trả bản AVAILABLE, ghi lịch sử và báo MSG 17")
+    void expiredHoldAtCounter() {
+        jdbc.update("UPDATE reservation SET expires_at = now() - interval '5 minutes'");
+        int h = history();
+        assertMsg(() -> circulation.validateItem(readerId("SV001"), List.of(), "BS0201", "thuthu01"), "MSG 17");
+        assertThat(jdbc.queryForObject("SELECT status FROM reservation", String.class)).isEqualTo("EXPIRED");
+        assertThat(copyStatus("BS0201")).isEqualTo("AVAILABLE");
+        assertThat(history()).isEqualTo(h + 1);
+    }
+
+    @Test @DisplayName("UC-07 Phiếu quá expires_at chưa được quét không chặn đặt lại hoặc gia hạn")
+    void expiredHoldDoesNotBlockBeforeScheduler() {
+        jdbc.update("UPDATE reservation SET expires_at = now() - interval '5 minutes'");
+        assertThat(reservations.hasActiveOfTitle(readerId("SV001"), "T02", null)).isFalse();
+        assertThat(reservations.titleHasActiveReservation("T02")).isFalse();
     }
 }

@@ -4,6 +4,7 @@ import java.util.Optional;
 
 public interface AccountRepository {
     Optional<UserAccount> findByUsername(String username);
+    Optional<UserAccount> findByReaderId(long readerId);
     void touchLastLogin(long accountId);
     void updateRole(long accountId, Role role);
     java.util.List<UserAccount> findAll();

@@ -112,4 +112,29 @@ class ConcurrencyIT extends AbstractIT {
         }
         System.out.printf("%n[Quầy – trực tuyến] 50 lượt: trực tuyến thắng %d, quầy thắng %d, 0 lượt cả hai cùng thành công%n%n", onlineWins, counterWins);
     }
+
+    @Test @DisplayName("Hai luồng gia hạn lặp cùng một phiếu: đúng một luồng thành công")
+    void concurrentDoubleRenew() throws Exception {
+        long loanId = jdbc.queryForObject("SELECT loan_id FROM loan_transaction WHERE status='ON_LOAN' AND copy_id=?", Long.class, copyId("BS0402"));
+        var pool = Executors.newFixedThreadPool(2);
+        var start = new CountDownLatch(1);
+        try {
+            Future<Boolean> f1 = pool.submit(() -> {
+                start.await();
+                try { circulation.renew(loanId, readerId("SV004"), "sv004"); return true; }
+                catch (BusinessException e) { return false; }
+            });
+            Future<Boolean> f2 = pool.submit(() -> {
+                start.await();
+                try { circulation.renew(loanId, readerId("SV004"), "sv004"); return true; }
+                catch (BusinessException e) { return false; }
+            });
+            start.countDown();
+            boolean a = f1.get(30, TimeUnit.SECONDS), b = f2.get(30, TimeUnit.SECONDS);
+            assertThat(a ^ b).as("chỉ đúng một yêu cầu gia hạn thành công").isTrue();
+            assertThat(count("SELECT renew_count FROM loan_transaction WHERE loan_id=?", loanId)).isEqualTo(1);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
 }

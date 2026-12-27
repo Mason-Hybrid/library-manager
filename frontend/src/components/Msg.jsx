@@ -1,15 +1,34 @@
-import { CheckCircle2, AlertTriangle, X } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, X } from './icons';
 
-// Khung thông báo kết quả thao tác (nội dung theo Bảng 3.12, không hiện mã MSG cho người dùng)
-export default function Msg({ m, onClose }) {
+export default function Msg({ m, onClose, className = 'my-4', action }) {
   if (!m) return null;
   const ok = m.ok ?? false;
   const Icon = ok ? CheckCircle2 : AlertTriangle;
   return (
-    <div role="status" className={`fade-in my-4 flex items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-sm ${ok ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-red-200 bg-red-50 text-red-900'}`}>
-      <div className={`flex h-8 w-8 flex-none items-center justify-center rounded-full ${ok ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}><Icon className="h-[18px] w-[18px]" /></div>
-      <div className="flex-1 pt-1 leading-snug">{m.message}</div>
-      {onClose && <button className="rounded-lg p-1 opacity-60 hover:bg-black/5 hover:opacity-100" aria-label="Đóng thông báo" onClick={onClose}><X className="h-4 w-4" /></button>}
+    <div
+      role={ok ? 'status' : 'alert'}
+      aria-live={ok ? 'polite' : 'assertive'}
+      className={`fade-in flex items-start gap-3 rounded-[3px] border px-4 py-3 text-[14px] ${className} ${
+        ok
+          ? 'border-ok-border bg-ok-bg text-ok'
+          : 'border-danger-border bg-danger-bg text-danger'
+      }`}
+    >
+      <Icon className="mt-0.5 h-[18px] w-[18px] flex-none" strokeWidth={1.85} />
+      <div className="min-w-0 flex-1 leading-snug">
+        <div>{m.message}</div>
+        {action && <div className="mt-2">{action}</div>}
+      </div>
+      {onClose && (
+        <button
+          type="button"
+          className="rounded-[2px] p-1 opacity-75 hover:bg-black/5 hover:opacity-100 cursor-pointer"
+          aria-label="Đóng thông báo"
+          onClick={onClose}
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 }

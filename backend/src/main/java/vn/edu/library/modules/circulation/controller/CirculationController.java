@@ -31,8 +31,8 @@ class CirculationController {
 
     @PostMapping("/items")
     @RequireRole(Role.LIBRARIAN)
-    DeskItem item(@RequestBody ItemRequest r) {
-        return circulation.validateItem(r.readerId(), r.items() == null ? List.of() : r.items(), r.barcode());
+    DeskItem item(@RequestBody ItemRequest r, HttpServletRequest req) {
+        return circulation.validateItem(r.readerId(), r.items() == null ? List.of() : r.items(), r.barcode(), CurrentUser.of(req).username());
     }
 
     @PostMapping("/loans")

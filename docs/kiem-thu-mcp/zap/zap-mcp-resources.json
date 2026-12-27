@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"resources\":[{\"uri\":\"zap://alerts\",\"name\":\"alerts\",\"description\":\"ZAP security alerts summary (name, risk, alertRef, instanceCount). Use zap://alerts/{alertRef} to get instances.\",\"mimeType\":\"application/json\"},{\"uri\":\"zap://alerts/{alertRef}\",\"name\":\"alert-instances\",\"description\":\"All instances for a given alert (use alertRef from zap://alerts summary)\",\"mimeType\":\"application/json\"},{\"uri\":\"zap://contexts\",\"name\":\"contexts\",\"description\":\"All configured ZAP contexts\",\"mimeType\":\"application/json\"},{\"uri\":\"zap://history\",\"name\":\"history\",\"description\":\"ZAP proxy history summary (entry count)\",\"mimeType\":\"application/json\"},{\"uri\":\"zap://history/{id}\",\"name\":\"history-entry\",\"description\":\"Full HTTP request and response for a history entry (e.g. zap://history/123)\",\"mimeType\":\"application/json\"},{\"uri\":\"zap://report-templates\",\"name\":\"report-templates\",\"description\":\"Available report templates (use configName with zap_generate_report)\",\"mimeType\":\"application/json\"},{\"uri\":\"zap://scan-policies\",\"name\":\"scan-policies\",\"description\":\"All available active scan policies (use with zap_start_active_scan policy parameter)\",\"mimeType\":\"application/json\"},{\"uri\":\"zap://scan-status\",\"name\":\"scan-status\",\"description\":\"Scan progress for all long-running automation jobs\",\"mimeType\":\"application/json\"},{\"uri\":\"zap://sites\",\"name\":\"sites\",\"description\":\"ZAP sites tree (top-level nodes)\",\"mimeType\":\"application/json\"},{\"uri\":\"zap://sites-tree\",\"name\":\"sites-tree\",\"description\":\"ZAP sites tree in full format (node, url, method, responseLength, statusCode, data, children)\",\"mimeType\":\"application/json\"}]}"
+    }
+  ],
+  "isError": false
+}

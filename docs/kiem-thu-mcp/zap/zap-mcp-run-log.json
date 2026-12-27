@@ -1,0 +1,155 @@
+[
+  {
+    "time": "2026-12-26T17:51:35.923Z",
+    "step": "tools",
+    "value": [
+      "zap_stop_ajax_spider",
+      "zap_start_ajax_spider",
+      "zap_start_spider",
+      "zap_version",
+      "zap_get_ajax_spider_status",
+      "zap_create_context",
+      "zap_get_passive_scan_status",
+      "zap_start_active_scan",
+      "zap_list_resources",
+      "zap_info",
+      "zap_stop_active_scan",
+      "zap_get_spider_status",
+      "zap_stop_spider",
+      "zap_get_active_scan_status",
+      "zap_read_resource",
+      "zap_get_history",
+      "zap_generate_report"
+    ]
+  },
+  {
+    "time": "2026-12-26T17:51:35.938Z",
+    "step": "zap_version",
+    "value": "2.17.0"
+  },
+  {
+    "time": "2026-12-26T17:51:36.352Z",
+    "step": "zap_start_spider",
+    "value": "Spider started (scan_id: spider-0)"
+  },
+  {
+    "time": "2026-12-26T17:51:36.412Z",
+    "step": "spider_status",
+    "value": "Scan spider-0: running\nProgress: 0%"
+  },
+  {
+    "time": "2026-12-26T17:51:38.452Z",
+    "step": "spider_status",
+    "value": "Scan spider-0: stopped\nProgress: 100%"
+  },
+  {
+    "time": "2026-12-26T17:51:38.467Z",
+    "step": "passive_status",
+    "value": "Passive scan: running\nRecords to scan: 7"
+  },
+  {
+    "time": "2026-12-26T17:51:40.492Z",
+    "step": "passive_status",
+    "value": "Passive scan: running\nRecords to scan: 1"
+  },
+  {
+    "time": "2026-12-26T17:51:42.509Z",
+    "step": "passive_status",
+    "value": "Passive scan: running\nRecords to scan: 1"
+  },
+  {
+    "time": "2026-12-26T17:51:44.535Z",
+    "step": "passive_status",
+    "value": "Passive scan: running\nRecords to scan: 1"
+  },
+  {
+    "time": "2026-12-26T17:51:46.544Z",
+    "step": "passive_status",
+    "value": "Passive scan: running\nRecords to scan: 1"
+  },
+  {
+    "time": "2026-12-26T17:51:48.553Z",
+    "step": "passive_status",
+    "value": "Passive scan: running\nRecords to scan: 1"
+  },
+  {
+    "time": "2026-12-26T17:51:50.559Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:51:52.574Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:51:54.592Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:51:56.604Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:51:58.616Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:52:00.632Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:52:02.654Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:52:04.667Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:52:06.674Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:52:08.686Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:52:10.698Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:52:12.715Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:52:14.722Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:52:16.729Z",
+    "step": "passive_status",
+    "value": "Passive scan: idle\nRecords to scan: 0"
+  },
+  {
+    "time": "2026-12-26T17:52:18.790Z",
+    "step": "alerts_resource",
+    "value": "{\"contents\":[{\"uri\":\"zap://alerts\",\"mimeType\":\"application/json\",\"text\":\"[{\\\"name\\\":\\\"nginx Version with Known Vulnerabilities\\\",\\\"risk\\\":\\\"High\\\",\\\"pluginId\\\":20020,\\\"alertRef\\\":\\\"20020-5\\\",\\\"systemic\\\":false,\\\"instanceCount\\\":1,\\\"instancesUri\\\":\\\"zap://alerts/20020-5\\\"},{\\\"name\\\":\\\"Missing Anti-clickjacking Header\\\",\\\"risk\\\":\\\"Medium\\\",\\\"pluginId\\\":10020,\\\"alertRef\\\":\\\"10020-1\\\",\\\"systemic\\\":fal"
+  },
+  {
+    "time": "2026-12-26T17:52:20.670Z",
+    "step": "zap_generate_report",
+    "value": "Report generated: C:\\Users\\FPT\\AppData\\Local\\Temp\\zap-out\\zap-report.html"
+  }
+]

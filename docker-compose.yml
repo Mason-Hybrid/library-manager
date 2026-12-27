@@ -21,6 +21,8 @@ services:
       DB_URL: jdbc:postgresql://db:5432/thuvien
       DB_USER: ${DB_USER:-thuvien}
       DB_PASSWORD: ${DB_PASSWORD:-thuvien}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
     depends_on:
       db:
         condition: service_healthy

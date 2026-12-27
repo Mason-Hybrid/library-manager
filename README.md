@@ -18,12 +18,32 @@ PostgreSQL 16, Nginx, Docker Compose.
 | UC-08 | Lịch sử chỉ thêm, đối soát số bản, danh sách quá hạn, lịch sử cá nhân | Lịch sử và đối soát, Sách của tôi |
 | UC-09 | Quy định mượn trả có phiên bản, bật/tắt chặn khi còn sách quá hạn | Quy định mượn trả |
 | UC-12 | Quản trị tạo tài khoản (độc giả gắn với hồ sơ độc giả), đổi vai trò, khóa/mở khóa, đặt lại mật khẩu; không tự khóa hay tự đổi vai trò của mình; xem nhật ký kiểm toán | Tài khoản |
+| UC-11 | Kiểm tra 6 tiêu chí chất lượng dữ liệu và nhập tệp CSV cũ (đầu sách, bản sách, độc giả), tải mẫu và báo cáo lỗi, lưu lịch sử nhập và ghi nhật ký kiểm toán | Nhập dữ liệu cũ |
 | (FR-08) | Trang tổng quan cho Nhân viên và Quản lý: số bản theo trạng thái, phiếu quá hạn, giao dịch gần nhất, kết quả đối soát | Tổng quan |
 | UC-10 | Đăng nhập, đăng xuất, 4 vai trò, mật khẩu băm bcrypt, phiên hết hạn sau 30 phút không thao tác, nhật ký đăng nhập | Đăng nhập |
+| AI | Trợ lý AI (Google Gemini 2.5 Flash + RAG dữ liệu PostgreSQL thật, có chế độ dự phòng cục bộ): gợi ý sách còn bản, giải đáp quy định mượn trả, kiểm tra phiếu cá nhân và gợi ý phân loại đầu sách khi biên mục | Trợ lý AI (`/tro-ly-ai`), Sách và bản sách |
 
-Mọi thao tác quản lý ở UC-02, UC-03, UC-09, UC-12 đều ghi nhật ký kiểm toán (người làm, thời điểm, địa chỉ IP).
+Mọi thao tác quản lý ở UC-02, UC-03, UC-09, UC-11, UC-12 đều ghi nhật ký kiểm toán (người làm, thời điểm, địa chỉ IP).
 
-Chưa làm: UC-11 (nhập dữ liệu từ tệp cũ). Chưa cài Uptime Kuma, chứng chỉ HTTPS và mã hóa bản sao lưu.
+Chưa làm: chưa đọc trực tiếp tệp Excel nhị phân (.xlsx, hiện nhập qua CSV xuất từ Excel), chưa cài Uptime Kuma và mã hóa bản sao lưu ngoài máy chủ.
+
+## Trợ lý AI (Google Gemini 2.5 Flash + RAG)
+
+- Mô-đun `modules/assistant/` chỉ đọc dữ liệu qua các giao diện công khai (`ICatalogService`, `IBorrowingPolicyService`, `ICirculationService`, `IReservationService`), không tạo phụ thuộc vòng.
+- API:
+  + `GET /api/assistant/status`: trả trạng thái kết nối Gemini hay chế độ dự phòng cục bộ.
+  + `POST /api/assistant/chat`: nhận câu hỏi và lịch sử 6 lượt gần nhất; đối chiếu danh mục sách, số bản còn lại, vị trí giá sách, quy định mượn trả và phiếu cá nhân (nếu đã đăng nhập). Mọi mã `titleId` do AI đề xuất đều được lọc kiểm tra lại với PostgreSQL trước khi hiển thị.
+  + `POST /api/assistant/suggest-title` (`LIBRARIAN`, `MANAGER`, `ADMIN`): gợi ý loại tài liệu (`TEXTBOOK`/`REFERENCE`), tóm tắt, từ khóa và vị trí kệ thật khi thêm/sửa đầu sách.
+- Cấu hình qua biến môi trường: `GEMINI_API_KEY` (tạo miễn phí tại Google AI Studio) và `GEMINI_MODEL` (mặc định `gemini-2.5-flash`). Nếu chưa cấu hình hoặc kết nối Gemini gián đoạn, hệ thống tự chuyển sang `LocalLibraryAdvisor` trên dữ liệu thật.
+
+## Triển khai công khai trên Render.com
+
+Repository đã có sẵn `Dockerfile.render` (đóng gói chung React build + Spring Boot trong 1 container) và `render.yaml` (Blueprint gồm PostgreSQL 16 miễn phí + Web Service có HTTPS tự động và healthcheck `/actuator/health`).
+
+1. Đẩy mã nguồn lên GitHub `NoName8434/library-manager`.
+2. Trên Render.com chọn **New > Blueprint**, trỏ tới repository này.
+3. Nhập biến bí mật `GEMINI_API_KEY` (tùy chọn) và nhấn **Apply**.
+4. Sau khi triển khai xong, Render cấp sẵn URL HTTPS công khai; Flyway tự chạy migration `V1` đến `V6` và nạp dữ liệu mẫu.
 
 ## Chống cấp trùng bản sách cuối (NFR-CONS-01)
 
@@ -52,8 +72,9 @@ backend/src/main/java/vn/edu/library/
     policy/       Quy định mượn trả        IBorrowingPolicyService
     history/      Lịch sử và nhật ký       IHistoryAuditService
     auth/         Xác thực và phân quyền   IAuthService
+    migration/    Nhập dữ liệu CSV cũ      IMigrationService (MigrationImporter)
   shared/         thông báo MSG 01–23, xử lý lỗi, cấu hình
-backend/src/main/resources/db/migration/   V1 lược đồ (Bảng 3.25), V2 dữ liệu mẫu, V3 số ngày gia hạn, V4 thêm 2 phiếu quá hạn
+backend/src/main/resources/db/migration/   V1 lược đồ (Bảng 3.25), V2 dữ liệu mẫu, V3 số ngày gia hạn, V4 thêm 2 phiếu quá hạn, V5 ràng buộc nhất quán, V6 lịch sử nhập dữ liệu
 frontend/src/pages/                        các màn hình ở Bảng 3.26
 ```
 
@@ -114,8 +135,9 @@ cd backend && mvn test     # cần Docker: Testcontainers dựng PostgreSQL 16 t
   dữ liệu sau mỗi lượt. Thêm ca đặt trực tuyến và lập phiếu tại quầy cùng lúc cho cùng một bản, 50 lượt.
 - `ManagementFeaturesIT`: gia hạn (UC-06), quản lý sách (UC-02), độc giả (UC-03), tài khoản (UC-12).
 - `SecurityIT`: truy cập trái quyền bị từ chối, mật khẩu chỉ lưu dạng băm, đăng nhập có nhật ký, đặt mượn qua API.
+- `ImportAndHoldingsIT` (bổ sung sau lần chạy 16/12/2026): kiểm tra API chi tiết bản sách (`/api/titles/{id}/holdings`), quy định công khai (`/api/policies/public`), phân quyền và 6 bước kiểm tra của UC-11, lịch sử nhập dữ liệu chỉ thêm mới.
 
-Kết quả lần chạy ngày 16/12/2026 xem ở `docs/ket-qua-kiem-thu.md`.
+Kết quả lần chạy ngày 16/12/2026 (30 ca trước khi thêm `ImportAndHoldingsIT`) xem ở `docs/ket-qua-kiem-thu.md`.
 
 ## Những điểm khác hoặc thêm so với báo cáo
 

@@ -45,6 +45,11 @@ class JdbcAccountRepository implements AccountRepository {
     }
 
     @Override
+    public Optional<UserAccount> findByReaderId(long readerId) {
+        return jdbc.query(SELECT + " WHERE a.reader_id = :rid", Map.of("rid", readerId), JdbcAccountRepository::map).stream().findFirst();
+    }
+
+    @Override
     public UserAccount insert(String username, String hash, Role role, Long readerId, String displayName) {
         var p = new org.springframework.jdbc.core.namedparam.MapSqlParameterSource().addValue("u", username).addValue("h", hash)
                 .addValue("r", role.name()).addValue("rid", readerId).addValue("d", displayName);

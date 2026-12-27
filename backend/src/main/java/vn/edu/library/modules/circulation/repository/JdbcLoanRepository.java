@@ -3,6 +3,7 @@ package vn.edu.library.modules.circulation.repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -69,6 +70,13 @@ class JdbcLoanRepository implements LoanRepository {
     @Override
     public List<LoanTransaction> findActive() {
         return jdbc.query("SELECT * FROM loan_transaction WHERE status = 'ON_LOAN' ORDER BY due_at", JdbcLoanRepository::map);
+    }
+
+    @Override
+    public List<LoanTransaction> findActiveByCopyIds(Collection<Long> copyIds) {
+        if (copyIds == null || copyIds.isEmpty()) return List.of();
+        return jdbc.query("SELECT * FROM loan_transaction WHERE status IN ('ON_LOAN','OVERDUE') AND copy_id IN (:ids)",
+                Map.of("ids", copyIds), JdbcLoanRepository::map);
     }
 
     @Override

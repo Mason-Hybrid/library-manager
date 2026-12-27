@@ -1,0 +1,9 @@
+{
+  "contents": [
+    {
+      "uri": "zap://alerts",
+      "mimeType": "application/json",
+      "text": "[{\"name\":\"nginx Version with Known Vulnerabilities\",\"risk\":\"High\",\"pluginId\":20020,\"alertRef\":\"20020-5\",\"systemic\":false,\"instanceCount\":1,\"instancesUri\":\"zap://alerts/20020-5\"},{\"name\":\"Missing Anti-clickjacking Header\",\"risk\":\"Medium\",\"pluginId\":10020,\"alertRef\":\"10020-1\",\"systemic\":false,\"instanceCount\":4,\"instancesUri\":\"zap://alerts/10020-1\"},{\"name\":\"Content Security Policy (CSP) Header Not Set\",\"risk\":\"Medium\",\"pluginId\":10038,\"alertRef\":\"10038-1\",\"systemic\":false,\"instanceCount\":4,\"instancesUri\":\"zap://alerts/10038-1\"},{\"name\":\"Sub Resource Integrity Attribute Missing\",\"risk\":\"Medium\",\"pluginId\":90003,\"alertRef\":\"90003\",\"systemic\":false,\"instanceCount\":4,\"instancesUri\":\"zap://alerts/90003\"},{\"name\":\"Server Leaks Version Information via \\\"Server\\\" HTTP Response Header Field\",\"risk\":\"Low\",\"pluginId\":10036,\"alertRef\":\"10036-2\",\"systemic\":false,\"instanceCount\":7,\"instancesUri\":\"zap://alerts/10036-2\"},{\"name\":\"X-Content-Type-Options Header Missing\",\"risk\":\"Low\",\"pluginId\":10021,\"alertRef\":\"10021\",\"systemic\":false,\"instanceCount\":7,\"instancesUri\":\"zap://alerts/10021\"},{\"name\":\"Modern Web Application\",\"risk\":\"Informational\",\"pluginId\":10109,\"alertRef\":\"10109\",\"systemic\":false,\"instanceCount\":4,\"instancesUri\":\"zap://alerts/10109\"}]"
+    }
+  ]
+}

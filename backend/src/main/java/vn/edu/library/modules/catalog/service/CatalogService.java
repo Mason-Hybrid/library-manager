@@ -1,7 +1,10 @@
 package vn.edu.library.modules.catalog.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,11 +15,16 @@ import vn.edu.library.shared.exception.BusinessException;
 
 @Service
 class CatalogService implements ICatalogService {
-    private static final int LOCK_RETRIES = 5;
+    private static final int LOCK_RETRIES = 20;
     private final CatalogRepository repo;
     private final IHistoryAuditService audit;
+    private final CopyHoldingsQuery holdingsQuery;
 
-    CatalogService(CatalogRepository repo, IHistoryAuditService audit) { this.repo = repo; this.audit = audit; }
+    CatalogService(CatalogRepository repo, IHistoryAuditService audit, CopyHoldingsQuery holdingsQuery) {
+        this.repo = repo;
+        this.audit = audit;
+        this.holdingsQuery = holdingsQuery;
+    }
 
     private static String req(String v, String field) {
         if (v == null || v.isBlank()) throw new BusinessException("INVALID", "Vui lòng nhập " + field + ".");
@@ -26,8 +34,14 @@ class CatalogService implements ICatalogService {
     @Override
     @Transactional(readOnly = true)
     public List<TitleDetail> manageList(String keyword) {
-        return repo.findTitlesForAdmin(keyword).stream().map(t -> new TitleDetail(t, repo.copiesOf(t.titleId()).stream()
-                .map(c -> new CopyDetail(c, location(c.locationId()), c.status().label)).toList())).toList();
+        var titles = repo.findTitlesForAdmin(keyword);
+        var ids = titles.stream().map(BookTitle::titleId).toList();
+        Map<String, List<BookCopy>> byTitle = repo.copiesOfTitles(ids).stream()
+                .collect(Collectors.groupingBy(BookCopy::titleId));
+        Map<String, ShelfLocation> locMap = repo.allLocations().stream()
+                .collect(Collectors.toMap(ShelfLocation::locationId, Function.identity()));
+        return titles.stream().map(t -> new TitleDetail(t, byTitle.getOrDefault(t.titleId(), List.of()).stream()
+                .map(c -> new CopyDetail(c, locMap.get(c.locationId()), c.status().label)).toList())).toList();
     }
 
     @Override
@@ -44,6 +58,10 @@ class CatalogService implements ICatalogService {
             repo.insertTitle(clean);
         } else {
             repo.findTitle(clean.titleId()).orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy đầu sách."));
+            if (!clean.active() && repo.copiesOf(clean.titleId()).stream()
+                    .anyMatch(c -> c.status() == CopyStatus.RESERVED || c.status() == CopyStatus.BORROWED)) {
+                throw new BusinessException("IN_USE", "Đầu sách đang có bản sách được giữ chỗ hoặc đang mượn, không thể ngừng lưu hành.");
+            }
             repo.updateTitle(clean);
         }
         audit.recordAudit(by.accountId(), isNew ? "CREATE_TITLE" : "UPDATE_TITLE", "book_title", clean.titleId(), by.ip());
@@ -53,11 +71,21 @@ class CatalogService implements ICatalogService {
     @Override
     @Transactional
     public BookCopy addCopy(String titleId, String barcode, String locationId, UsageMode usage, Actor by) {
+        return addCopy(titleId, barcode, locationId, usage, CopyStatus.AVAILABLE, by);
+    }
+
+    @Override
+    @Transactional
+    public BookCopy addCopy(String titleId, String barcode, String locationId, UsageMode usage, CopyStatus initialStatus, Actor by) {
         repo.findTitle(titleId).orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy đầu sách."));
         String bc = req(barcode, "mã bản sách").toUpperCase();
         if (repo.findCopyByBarcode(bc).isPresent()) throw new BusinessException("DUPLICATE", "Mã bản sách " + bc + " đã tồn tại.");
         repo.findLocation(req(locationId, "vị trí")).orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy vị trí."));
-        var c = repo.insertCopy(titleId, bc, locationId, usage == null ? UsageMode.BORROWABLE : usage);
+        CopyStatus st = initialStatus == null ? CopyStatus.AVAILABLE : initialStatus;
+        if (st != CopyStatus.AVAILABLE && st != CopyStatus.DAMAGED && st != CopyStatus.LOST) {
+            throw new BusinessException("INVALID", "Trạng thái khi thêm bản sách chỉ là Sẵn sàng, Hư hỏng hoặc Mất.");
+        }
+        var c = repo.insertCopy(titleId, bc, locationId, usage == null ? UsageMode.BORROWABLE : usage, st);
         audit.recordAudit(by.accountId(), "CREATE_COPY", "book_copy", bc, by.ip());
         return c;
     }
@@ -91,14 +119,68 @@ class CatalogService implements ICatalogService {
     @Override
     @Transactional(readOnly = true)
     public List<TitleSummary> searchTitles(String keyword, DocType docType) {
-        return repo.searchTitles(keyword, docType).stream().map(t -> {
-            var copies = repo.copiesOf(t.titleId());
-            var borrowable = copies.stream().filter(c -> c.usageMode() == UsageMode.BORROWABLE).toList();
+        var titles = repo.searchTitles(keyword, docType);
+        var ids = titles.stream().map(BookTitle::titleId).toList();
+        Map<String, List<BookCopy>> byTitle = repo.copiesOfTitles(ids).stream()
+                .collect(Collectors.groupingBy(BookCopy::titleId));
+        Map<String, ShelfLocation> locMap = repo.allLocations().stream()
+                .collect(Collectors.toMap(ShelfLocation::locationId, Function.identity()));
+        return titles.stream().map(t -> {
+            var copies = byTitle.getOrDefault(t.titleId(), List.of());
+            var borrowable = copies.stream()
+                    .filter(c -> c.usageMode() == UsageMode.BORROWABLE && c.status() != CopyStatus.DAMAGED && c.status() != CopyStatus.LOST)
+                    .toList();
             var available = borrowable.stream().filter(c -> c.status() == CopyStatus.AVAILABLE).toList();
             var shown = available.isEmpty() ? copies : available;
-            var locations = shown.stream().map(c -> location(c.locationId()).describe()).distinct().toList();
-            return new TitleSummary(t, available.size(), borrowable.size(), !copies.isEmpty() && borrowable.isEmpty(), locations);
+            var locations = shown.stream()
+                    .map(c -> locMap.get(c.locationId()))
+                    .filter(l -> l != null)
+                    .map(ShelfLocation::describe)
+                    .distinct()
+                    .toList();
+            boolean readOnlyOnly = !copies.isEmpty() && copies.stream().allMatch(c -> c.usageMode() == UsageMode.READ_ONLY);
+            return new TitleSummary(t, available.size(), borrowable.size(), readOnlyOnly, locations);
         }).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TitleHoldings titleHoldings(String titleId) {
+        BookTitle t = repo.findTitle(titleId)
+                .filter(BookTitle::active)
+                .orElseThrow(() -> BusinessException.msg(1));
+        var copies = repo.copiesOf(t.titleId());
+        var borrowable = copies.stream()
+                .filter(c -> c.usageMode() == UsageMode.BORROWABLE && c.status() != CopyStatus.DAMAGED && c.status() != CopyStatus.LOST)
+                .toList();
+        var available = borrowable.stream().filter(c -> c.status() == CopyStatus.AVAILABLE).toList();
+        boolean readOnlyOnly = !copies.isEmpty() && copies.stream().allMatch(c -> c.usageMode() == UsageMode.READ_ONLY);
+        Map<String, ShelfLocation> locMap = repo.allLocations().stream()
+                .collect(Collectors.toMap(ShelfLocation::locationId, Function.identity()));
+        var locations = copies.stream()
+                .map(c -> locMap.get(c.locationId()))
+                .filter(l -> l != null)
+                .map(ShelfLocation::describe)
+                .distinct()
+                .toList();
+        var timings = holdingsQuery.activeTimingByCopyIds(copies.stream().map(BookCopy::copyId).toList());
+        var items = copies.stream().map(c -> {
+            boolean isReadOnlyAvail = c.usageMode() == UsageMode.READ_ONLY && c.status() == CopyStatus.AVAILABLE;
+            var ht = timings.get(c.copyId());
+            return new CopyHolding(
+                    c.copyId(),
+                    c.barcode(),
+                    c.usageMode(),
+                    c.status(),
+                    isReadOnlyAvail ? "READ_ONLY" : c.status().name(),
+                    isReadOnlyAvail ? "Chỉ đọc tại chỗ" : c.status().label,
+                    locMap.get(c.locationId()),
+                    ht != null ? ht.expectedDue() : null,
+                    ht != null && ht.overdue(),
+                    ht != null ? ht.holdExpiresAt() : null
+            );
+        }).toList();
+        return new TitleHoldings(t, locations, borrowable.size(), available.size(), readOnlyOnly, items);
     }
 
     @Override public List<BookTitle> allTitles() { return repo.allTitles(); }

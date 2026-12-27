@@ -30,11 +30,29 @@ class HistoryAuditService implements IHistoryAuditService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<HistoryRepository.AuditEntry> queryAudit() { return repo.audits(300); }
+    public List<HistoryRepository.AuditEntry> queryAudit() { return repo.audits(300, 0); }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<HistoryRepository.AuditEntry> queryAudit(int limit, int offset) {
+        return repo.audits(Math.max(1, Math.min(limit, 500)), Math.max(0, offset));
+    }
 
     @Override
     @Transactional(readOnly = true)
     public List<HistoryEvent> queryHistory(String keyword, Long readerId) {
-        return repo.search(keyword, readerId, 300);
+        return repo.search(keyword, null, readerId, 300, 0);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<HistoryEvent> queryHistory(String keyword, EventType eventType, Long readerId, int limit, int offset) {
+        return repo.search(keyword, eventType, readerId, Math.max(1, Math.min(limit, 500)), Math.max(0, offset));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public HistoryStats stats() {
+        return new HistoryStats(repo.countTodayEvents(), repo.countAllEvents());
     }
 }

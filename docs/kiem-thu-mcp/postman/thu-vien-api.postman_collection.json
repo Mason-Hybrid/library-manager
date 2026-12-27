@@ -1,0 +1,297 @@
+{
+  "info": {
+    "name": "Thư viện API - kiểm thử chức năng và phân quyền",
+    "description": "Bộ sưu tập Postman chạy bằng Newman trên ứng dụng thật tại http://localhost:8088 (Nginx + Spring Boot + PostgreSQL 16).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8088" }
+  ],
+  "item": [
+    {
+      "name": "Tra cứu và quy định công khai",
+      "item": [
+        {
+          "name": "TC-01 Tra cứu không dấu (kien truc)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const list = pm.response.json();",
+              "pm.test('Trả về danh sách có T01', () => { pm.expect(Array.isArray(list)).to.be.true; pm.expect(list[0].title.titleId).to.eql('T01'); });",
+              "pm.test('T01 còn bản mượn được', () => pm.expect(list[0].availableCount).to.be.at.least(1));",
+              "pm.test('Có vị trí kho', () => pm.expect(list[0].locations.length).to.be.at.least(1));"
+            ] } }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/titles?q=kien%20truc" }
+        },
+        {
+          "name": "TC-01b Tra cứu có dấu (kiến trúc)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const list = pm.response.json();",
+              "pm.test('Cùng trả T01', () => pm.expect(list[0].title.titleId).to.eql('T01'));"
+            ] } }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/titles?q=ki%E1%BA%BFn%20tr%C3%BAc" }
+        },
+        {
+          "name": "Chi tiết bản sách T01",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const h = pm.response.json();",
+              "pm.test('Có danh sách bản sách', () => pm.expect(h.copies.length).to.be.at.least(2));",
+              "pm.test('Có bản chỉ đọc tại chỗ', () => pm.expect(h.copies.some(c => c.usageMode === 'READ_ONLY')).to.be.true);"
+            ] } }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/titles/T01/holdings" }
+        },
+        {
+          "name": "Quy định công khai",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const p = pm.response.json();",
+              "pm.test('Có cờ chặn khi quá hạn', () => pm.expect(p.blockOverdue).to.eql(true));",
+              "pm.test('Có ít nhất 4 quy định đang áp dụng', () => pm.expect(p.current.length).to.be.at.least(4));"
+            ] } }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/policies/public" }
+        }
+      ]
+    },
+    {
+      "name": "Xác thực và phân quyền",
+      "item": [
+        {
+          "name": "TC-10 Đăng nhập sai mật khẩu",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('Mã UNAUTHORIZED', () => pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED'));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"sv005\",\"password\":\"sai-mat-khau\"}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Đăng nhập độc giả sv005",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('Có token', () => pm.expect(b.token).to.be.a('string').and.not.empty);",
+              "pm.test('Vai trò READER', () => pm.expect(b.principal.role).to.eql('READER'));",
+              "pm.collectionVariables.set('token_sv005', b.token);"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"sv005\",\"password\":\"matkhau123\"}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Đăng nhập độc giả sv002",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('Vai trò READER', () => pm.expect(b.principal.role).to.eql('READER'));",
+              "pm.collectionVariables.set('token_sv002', b.token);"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"sv002\",\"password\":\"matkhau123\"}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Đăng nhập quản lý quanly01",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('Vai trò MANAGER', () => pm.expect(b.principal.role).to.eql('MANAGER'));",
+              "pm.collectionVariables.set('token_quanly01', b.token);"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"quanly01\",\"password\":\"matkhau123\"}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Hồ sơ phiên đăng nhập",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const me = pm.response.json();",
+              "pm.test('Đúng tài khoản sv005', () => pm.expect(me.username).to.eql('sv005'));",
+              "pm.test('Đúng vai trò READER', () => pm.expect(me.role).to.eql('READER'));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_sv005}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Thiếu token bị từ chối (401)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('Mã UNAUTHORIZED', () => pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED'));"
+            ] } }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reservations/me" }
+        },
+        {
+          "name": "Độc giả gọi API của thủ thư (403)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('Mã FORBIDDEN', () => pm.expect(pm.response.json().code).to.eql('FORBIDDEN'));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_sv005}}" }],
+            "url": "{{baseUrl}}/api/circulation/readers/SV001"
+          }
+        },
+        {
+          "name": "Độc giả gọi API quản lý quy định (403)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('Mã FORBIDDEN', () => pm.expect(pm.response.json().code).to.eql('FORBIDDEN'));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_sv005}}" }],
+            "url": "{{baseUrl}}/api/policies"
+          }
+        },
+        {
+          "name": "Quản lý xem cấu hình quy định (200)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const p = pm.response.json();",
+              "pm.test('Có danh sách quy định hiện tại', () => pm.expect(p.current.length).to.be.at.least(4));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_quanly01}}" }],
+            "url": "{{baseUrl}}/api/policies"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đặt mượn trực tuyến (UC-07)",
+      "item": [
+        {
+          "name": "TC-02 Đặt mượn T01 thành công (MSG 09)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('Mã MSG 09', () => pm.expect(b.code).to.eql('MSG 09'));",
+              "pm.test('Có mã phiếu PD', () => pm.expect(b.data.code).to.match(/^PD\\d+$/));",
+              "pm.test('Có quầy nhận và hạn giữ', () => { pm.expect(b.data.pickupCounter).to.be.a('string'); pm.expect(b.data.holdUntil).to.be.a('string'); });",
+              "pm.collectionVariables.set('reservation_id', String(b.data.reservationId));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_sv005}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"titleId\":\"T01\"}" },
+            "url": "{{baseUrl}}/api/reservations"
+          }
+        },
+        {
+          "name": "TC-04 Đặt trùng đầu sách (MSG 04)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('Mã MSG 04', () => pm.expect(pm.response.json().code).to.eql('MSG 04'));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_sv005}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"titleId\":\"T01\"}" },
+            "url": "{{baseUrl}}/api/reservations"
+          }
+        },
+        {
+          "name": "TC-03 Thẻ bị khóa đặt mượn (MSG 03)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('Mã MSG 03', () => pm.expect(pm.response.json().code).to.eql('MSG 03'));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_sv002}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"titleId\":\"T02\"}" },
+            "url": "{{baseUrl}}/api/reservations"
+          }
+        },
+        {
+          "name": "TC-07 Hủy phiếu đặt (MSG 10)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Mã MSG 10', () => pm.expect(pm.response.json().code).to.eql('MSG 10'));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_sv005}}" }],
+            "url": "{{baseUrl}}/api/reservations/{{reservation_id}}/cancel"
+          }
+        },
+        {
+          "name": "TC-07b Hủy lần hai (MSG 11)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('Mã MSG 11', () => pm.expect(pm.response.json().code).to.eql('MSG 11'));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_sv005}}" }],
+            "url": "{{baseUrl}}/api/reservations/{{reservation_id}}/cancel"
+          }
+        }
+      ]
+    }
+  ]
+}

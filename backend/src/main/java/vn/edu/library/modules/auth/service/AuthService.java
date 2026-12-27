@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import vn.edu.library.modules.auth.domain.AccountRepository;
@@ -42,7 +44,9 @@ class AuthService implements IAuthService {
         var acc = accounts.findByUsername(username == null ? "" : username.trim().toLowerCase())
                 .filter(a -> a.active() && encoder.matches(password == null ? "" : password, a.passwordHash()));
         if (acc.isEmpty()) {
-            audit.recordAudit(null, "LOGIN_FAILED", "USER", username, ip);
+            String safeUser = username == null ? null : username.trim();
+            if (safeUser != null && safeUser.length() > 50) safeUser = safeUser.substring(0, 50);
+            audit.recordAudit(null, "LOGIN_FAILED", "USER", safeUser, ip);
             throw new BusinessException("UNAUTHORIZED", "Tên đăng nhập hoặc mật khẩu không đúng.");
         }
         var a = acc.get();
@@ -84,6 +88,12 @@ class AuthService implements IAuthService {
         if (pw == null || pw.length() < 8) throw new BusinessException("INVALID", "Mật khẩu phải có ít nhất 8 ký tự.");
     }
 
+    @Scheduled(fixedRate = 300000)
+    void purgeExpiredSessions() {
+        Instant now = clock.instant();
+        sessions.values().removeIf(s -> s.lastSeen().plus(idle).isBefore(now));
+    }
+
     /** Khóa tài khoản hoặc đổi vai trò thì phiên đang mở của tài khoản đó hết hiệu lực ngay. */
     private void dropSessions(long accountId) {
         sessions.values().removeIf(s -> s.principal().accountId() == accountId);
@@ -101,10 +111,17 @@ class AuthService implements IAuthService {
         if (!u.matches("[a-z0-9._]{3,50}")) throw new BusinessException("INVALID", "Tên đăng nhập 3–50 ký tự, chỉ gồm chữ thường không dấu, số, dấu chấm, gạch dưới.");
         if (role == null) throw new BusinessException("INVALID", "Vui lòng chọn vai trò.");
         if (role == Role.READER && readerId == null) throw new BusinessException("INVALID", "Tài khoản độc giả phải gắn với một độc giả.");
+        if (role == Role.READER && accounts.findByReaderId(readerId).isPresent())
+            throw new BusinessException("DUPLICATE", "Độc giả này đã có tài khoản.");
         checkPassword(password);
         if (accounts.findByUsername(u).isPresent()) throw new BusinessException("DUPLICATE", "Tên đăng nhập " + u + " đã tồn tại.");
-        var a = accounts.insert(u, encoder.encode(password), role, role == Role.READER ? readerId : null,
-                displayName == null || displayName.isBlank() ? u : displayName.trim());
+        vn.edu.library.modules.auth.domain.UserAccount a;
+        try {
+            a = accounts.insert(u, encoder.encode(password), role, role == Role.READER ? readerId : null,
+                    displayName == null || displayName.isBlank() ? u : displayName.trim());
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException("INVALID", "Không tìm thấy hồ sơ độc giả hoặc thông tin tài khoản bị trùng.");
+        }
         audit.recordAudit(by.accountId(), "CREATE_ACCOUNT:" + role, "user_account", u, ip);
         return view(a);
     }
@@ -137,6 +154,6 @@ class AuthService implements IAuthService {
         if (role == Role.READER && a.readerId() == null) throw new BusinessException("INVALID", "Tài khoản chưa gắn độc giả nên không thể đổi sang vai trò Độc giả.");
         accounts.updateRole(accountId, role);
         dropSessions(accountId);
-        audit.recordAudit(by.accountId(), "ASSIGN_ROLE:" + role, "USER", String.valueOf(accountId), ip);
+        audit.recordAudit(by.accountId(), "ASSIGN_ROLE:" + role, "user_account", String.valueOf(accountId), ip);
     }
 }

@@ -2,6 +2,7 @@ package vn.edu.library.modules.policy.service;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import vn.edu.library.modules.catalog.domain.DocType;
 import vn.edu.library.modules.policy.domain.BorrowingPolicy;
 import vn.edu.library.modules.reader.domain.ReaderGroup;
@@ -11,6 +12,7 @@ public interface IBorrowingPolicyService {
     record PolicyChange(ReaderGroup readerGroup, DocType docType, int maxItems, int loanDays, int maxRenewals,
                         int renewDays, int holdHours, OffsetDateTime effectiveFrom) {}
 
+    Optional<BorrowingPolicy> findApplicablePolicy(ReaderGroup group, DocType docType);
     BorrowingPolicy getApplicablePolicy(ReaderGroup group, DocType docType);
     BorrowingPolicy getPolicy(long policyId);
 

@@ -19,6 +19,8 @@ public interface IReservationService {
     void cancel(long readerId, long reservationId, String performedBy);
     /** Bộ lập lịch gọi mỗi 15 phút; trả số phiếu đã chuyển sang Hết hạn. */
     int expireOverdueHolds();
+    /** Hết hạn ngay một phiếu đặt quá thời hạn giữ sách (dùng khi phát hiện ở quầy, UC-04 AF1/BR 02). */
+    boolean expireHoldIfOverdue(long reservationId, String performedBy);
 
     /** Gọi từ Lưu hành trong cùng giao dịch lập phiếu: khóa phiếu đặt để kiểm tra lại (UC-04 BR 05). */
     Optional<Reservation> lockForUpdate(long reservationId);

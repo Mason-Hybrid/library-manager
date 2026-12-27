@@ -2,6 +2,7 @@ package vn.edu.library.modules.catalog.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,10 @@ class JdbcCatalogRepository implements CatalogRepository {
                 CopyStatus.valueOf(rs.getString("status")), UsageMode.valueOf(rs.getString("usage_mode")));
     }
 
+    private static String escapeLike(String s) {
+        return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
     /** Tìm có dấu và không dấu nhờ f_unaccent + chỉ mục pg_trgm (CON-TECH-04, NFR-PERF-01). */
     @Override
     public List<BookTitle> searchTitles(String keyword, DocType docType) {
@@ -34,8 +39,8 @@ class JdbcCatalogRepository implements CatalogRepository {
         var sql = new StringBuilder("SELECT * FROM book_title WHERE active");
         if (keyword != null && !keyword.isBlank()) {
             sql.append(" AND f_unaccent(lower(title || ' ' || authors || ' ' || coalesce(isbn,'') || ' ' || title_id))"
-                     + " LIKE '%' || f_unaccent(lower(:k)) || '%'");
-            p.put("k", keyword.trim());
+                     + " LIKE '%' || f_unaccent(lower(:k)) || '%' ESCAPE '\\'");
+            p.put("k", escapeLike(keyword.trim()));
         }
         if (docType != null) { sql.append(" AND doc_type = :dt"); p.put("dt", docType.name()); }
         sql.append(" ORDER BY title LIMIT 100");
@@ -56,6 +61,13 @@ class JdbcCatalogRepository implements CatalogRepository {
     @Override
     public List<BookCopy> copiesOf(String titleId) {
         return jdbc.query("SELECT * FROM book_copy WHERE title_id = :id ORDER BY copy_id", Map.of("id", titleId), JdbcCatalogRepository::copy);
+    }
+
+    @Override
+    public List<BookCopy> copiesOfTitles(Collection<String> titleIds) {
+        if (titleIds == null || titleIds.isEmpty()) return List.of();
+        return jdbc.query("SELECT * FROM book_copy WHERE title_id IN (:ids) ORDER BY copy_id",
+                Map.of("ids", titleIds), JdbcCatalogRepository::copy);
     }
 
     @Override
@@ -111,8 +123,8 @@ class JdbcCatalogRepository implements CatalogRepository {
         var sql = new StringBuilder("SELECT * FROM book_title WHERE 1=1");
         if (keyword != null && !keyword.isBlank()) {
             sql.append(" AND f_unaccent(lower(title || ' ' || authors || ' ' || coalesce(isbn,'') || ' ' || title_id))"
-                     + " LIKE '%' || f_unaccent(lower(:k)) || '%'");
-            p.put("k", keyword.trim());
+                     + " LIKE '%' || f_unaccent(lower(:k)) || '%' ESCAPE '\\'");
+            p.put("k", escapeLike(keyword.trim()));
         }
         sql.append(" ORDER BY title_id LIMIT 200");
         return jdbc.query(sql.toString(), p, JdbcCatalogRepository::title);
@@ -141,10 +153,16 @@ class JdbcCatalogRepository implements CatalogRepository {
 
     @Override
     public BookCopy insertCopy(String titleId, String barcode, String locationId, UsageMode usage) {
+        return insertCopy(titleId, barcode, locationId, usage, CopyStatus.AVAILABLE);
+    }
+
+    @Override
+    public BookCopy insertCopy(String titleId, String barcode, String locationId, UsageMode usage, CopyStatus status) {
         return jdbc.queryForObject("""
                 INSERT INTO book_copy(title_id, location_id, barcode, status, usage_mode)
-                VALUES (:t, :l, :b, 'AVAILABLE', :u) RETURNING *""",
-                Map.of("t", titleId, "l", locationId, "b", barcode, "u", usage.name()), JdbcCatalogRepository::copy);
+                VALUES (:t, :l, :b, :s, :u) RETURNING *""",
+                Map.of("t", titleId, "l", locationId, "b", barcode, "s", status.name(), "u", usage.name()),
+                JdbcCatalogRepository::copy);
     }
 
     @Override

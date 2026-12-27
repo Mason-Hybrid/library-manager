@@ -51,7 +51,7 @@ class ReservationService implements IReservationService {
     public Preview preview(long readerId, String titleId) {
         var t = catalog.getTitle(titleId).filter(x -> x.active()).orElseThrow(() -> BusinessException.msg(1));
         var r = readers.get(readerId);
-        var p = policy.getApplicablePolicy(r.readerGroup(), t.docType());
+        var p = policy.findApplicablePolicy(r.readerGroup(), t.docType()).orElseThrow(() -> BusinessException.msg(8));
         var copies = catalog.copiesOf(titleId);
         var c = copies.stream().filter(x -> x.usageMode() == UsageMode.BORROWABLE && x.status() == CopyStatus.AVAILABLE).findFirst()
                 .or(() -> copies.stream().filter(x -> x.usageMode() == UsageMode.BORROWABLE).findFirst())
@@ -70,13 +70,13 @@ class ReservationService implements IReservationService {
         if (!readers.checkCardStatus(r)) throw BusinessException.msg(3);                                          // BR 03
         if (loans.hasActiveLoanOfTitle(readerId, titleId) || hasActiveOfTitle(readerId, titleId, null)) throw BusinessException.msg(4);
         if (policy.blockOverdue() && loans.hasOverdue(readerId)) throw BusinessException.msg(5);
-        var p = policy.getApplicablePolicy(r.readerGroup(), t.docType());
+        var now = OffsetDateTime.now(clock);
+        var p = policy.findApplicablePolicy(r.readerGroup(), t.docType()).orElseThrow(() -> BusinessException.msg(8));
         int used = loans.countActiveLoans(readerId, t.docType()) + countActive(readerId, t.docType(), List.of());
         policy.validateQuota(p, used, 1, 6);
 
         BookCopy copy = catalog.lockAvailableCopy(titleId).orElseThrow(() -> BusinessException.msg(7));          // BR 04
         catalog.updateCopyStatus(copy.copyId(), CopyStatus.RESERVED);                                             // BR 06
-        var now = OffsetDateTime.now(clock);
         Reservation res;
         try {
             res = repo.insert(readerId, copy.copyId(), now, now.plusHours(p.holdHours()));
@@ -116,9 +116,27 @@ class ReservationService implements IReservationService {
         return n;
     }
 
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean expireHoldIfOverdue(long reservationId, String performedBy) {
+        var x0 = repo.find(reservationId);
+        if (x0.isEmpty()) return false;
+        var c = catalog.lockCopy(x0.get().copyId());
+        var x = repo.lock(reservationId);
+        if (x.isEmpty()) return false;
+        var now = OffsetDateTime.now(clock);
+        if (x.get().status() != ReservationStatus.RESERVED || x.get().expiresAt().isAfter(now)) return false;
+        release(x.get(), c, ReservationStatus.EXPIRED, EventType.EXPIRE_RESERVATION,
+                performedBy == null || performedBy.isBlank() ? "Hệ thống" : performedBy, "Quá thời hạn giữ sách");
+        return true;
+    }
+
     private void release(Reservation x, BookCopy c, ReservationStatus to, EventType ev, String by, String detail) {
         repo.updateStatus(x.reservationId(), to);
-        catalog.updateCopyStatus(c.copyId(), CopyStatus.AVAILABLE);
+        // BR 07: chỉ trả bản sách về Sẵn sàng khi bản sách còn ở trạng thái Đang giữ chỗ.
+        if (c.status() == CopyStatus.RESERVED) {
+            catalog.updateCopyStatus(c.copyId(), CopyStatus.AVAILABLE);
+        }
         history.appendEvent(ev, c.copyId(), x.readerId(), readers.get(x.readerId()).readerCode(), c.barcode(), x.code(), by, detail);
     }
 
@@ -148,20 +166,26 @@ class ReservationService implements IReservationService {
 
     @Override
     public int countActive(long readerId, DocType docType, Collection<Long> excludeIds) {
+        var now = OffsetDateTime.now(clock);
         return (int) repo.findActiveByReader(readerId).stream()
                 .filter(x -> !excludeIds.contains(x.reservationId()))
+                .filter(x -> x.expiresAt().isAfter(now))
                 .filter(x -> catalog.titleOfCopy(x.copyId()).docType() == docType).count();
     }
 
     @Override
     public boolean titleHasActiveReservation(String titleId) {
-        return catalog.copiesOf(titleId).stream().anyMatch(c -> repo.findActiveByCopy(c.copyId()).isPresent());
+        var now = OffsetDateTime.now(clock);
+        return catalog.copiesOf(titleId).stream()
+                .anyMatch(c -> repo.findActiveByCopy(c.copyId()).filter(x -> x.expiresAt().isAfter(now)).isPresent());
     }
 
     @Override
     public boolean hasActiveOfTitle(long readerId, String titleId, Long excludeId) {
+        var now = OffsetDateTime.now(clock);
         return repo.findActiveByReader(readerId).stream()
                 .filter(x -> excludeId == null || x.reservationId() != excludeId)
+                .filter(x -> x.expiresAt().isAfter(now))
                 .anyMatch(x -> catalog.titleOfCopy(x.copyId()).titleId().equals(titleId));
     }
 

@@ -1,16 +1,25 @@
 const COLORS = {
-  AVAILABLE: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', RESERVED: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-  BORROWED: 'bg-sky-50 text-sky-700 ring-sky-600/20', ON_LOAN: 'bg-sky-50 text-sky-700 ring-sky-600/20',
-  OVERDUE: 'bg-red-50 text-red-700 ring-red-600/20', DAMAGED: 'bg-orange-50 text-orange-700 ring-orange-600/20',
-  LOST: 'bg-red-50 text-red-700 ring-red-600/20', OK: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-  BAD: 'bg-red-50 text-red-700 ring-red-600/20', FULFILLED: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-  RETURNED: 'bg-gray-50 text-gray-600 ring-gray-500/20', CANCELLED: 'bg-gray-50 text-gray-600 ring-gray-500/20',
-  EXPIRED: 'bg-gray-50 text-gray-600 ring-gray-500/20',
+  AVAILABLE: 'bg-ok-bg text-ok border border-ok-border',
+  RESERVED: 'bg-brass-bg text-brass border border-brass-border',
+  BORROWED: 'bg-loan-bg text-loan border border-loan-border',
+  ON_LOAN: 'bg-loan-bg text-loan border border-loan-border',
+  READ_ONLY: 'bg-readonly-bg text-readonly border border-readonly-border',
+  OVERDUE: 'bg-danger-bg text-danger border border-danger-border',
+  DAMAGED: 'bg-warn-bg text-warn border border-warn-border',
+  LOST: 'bg-danger-bg text-danger border border-danger-border',
+  OK: 'bg-ok-bg text-ok border border-ok-border',
+  BAD: 'bg-danger-bg text-danger border border-danger-border',
+  FULFILLED: 'bg-ok-bg text-ok border border-ok-border',
+  RETURNED: 'bg-subtle text-ink-secondary border border-ink/20',
+  CANCELLED: 'bg-subtle text-ink-secondary border border-ink/20',
+  EXPIRED: 'bg-subtle text-ink-secondary border border-ink/20',
 };
+
 export default function Status({ s, children }) {
   return (
-    <span className={`pill ring-1 ring-inset ${COLORS[s] || 'bg-gray-50 text-gray-600 ring-gray-500/20'}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />{children}
+    <span className={`pill ${COLORS[s] || 'bg-subtle text-ink-secondary border border-ink/20'}`}>
+      <span className="h-1.5 w-1.5 rounded-[1px] bg-current" aria-hidden="true" />
+      {children}
     </span>
   );
 }

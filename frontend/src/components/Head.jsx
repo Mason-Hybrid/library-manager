@@ -1,21 +1,31 @@
-import { useLocation } from 'react-router-dom';
-import { NAV } from './Layout';
+import { Link } from 'react-router-dom';
 
-// Tiêu đề trang: biểu tượng theo mục menu, tên trang, mô tả ngắn và nút thao tác bên phải
-export default function Head({ title, lead, actions }) {
-  const { pathname } = useLocation();
-  const item = NAV.find((n) => n.to === pathname) || NAV.find((n) => n.to !== '/' && pathname.startsWith(n.to));
-  const Icon = item?.icon;
+export default function Head({ title, lead, actions, breadcrumb }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div className="flex items-start gap-4">
-        {Icon && <div className="hidden h-12 w-12 flex-none items-center justify-center rounded-2xl bg-brand text-white shadow-lg shadow-brand/25 sm:flex"><Icon className="h-6 w-6" /></div>}
-        <div>
-          <h2 className="text-[28px]">{title}</h2>
-          {lead && <p className="mt-1 max-w-[70ch] text-gray-500">{lead}</p>}
+    <div className="mb-7 border-b border-ink/25 pb-5">
+      {breadcrumb?.length > 0 && (
+        <nav aria-label="Đường dẫn" className="mb-2.5 flex flex-wrap items-center gap-1.5 font-sans text-[12.5px] text-ink-muted">
+          {breadcrumb.map((b, i) => (
+            <span key={b.label} className="inline-flex items-center gap-1.5">
+              {i > 0 && <span aria-hidden="true">/</span>}
+              {b.to ? (
+                <Link to={b.to} className="font-medium text-ink-secondary hover:text-brand underline-offset-2 hover:underline">
+                  {b.label}
+                </Link>
+              ) : (
+                <span className="font-semibold text-ink">{b.label}</span>
+              )}
+            </span>
+          ))}
+        </nav>
+      )}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="font-display text-[32px] sm:text-[38px] font-semibold leading-[1.08] tracking-[-0.028em] text-ink">{title}</h1>
+          {lead && <p className="mt-2 max-w-[66ch] text-[14px] leading-relaxed text-ink-secondary">{lead}</p>}
         </div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }

@@ -1,0 +1,295 @@
+{
+  "tools": [
+    {
+      "name": "zap_stop_ajax_spider",
+      "description": "Stop the AJAX spider plan if it is running.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "description": "The scan_id returned by zap_start_ajax_spider (e.g. ajaxspider-1)"
+          }
+        },
+        "required": [
+          "scan_id"
+        ]
+      }
+    },
+    {
+      "name": "zap_start_ajax_spider",
+      "description": "Start the AJAX spider. The target can be a URL (creates a temporary context) or the name of an existing context. Returns a scan_id for use with zap_stop_ajax_spider and zap_get_ajax_spider_status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "The target: a URL to spider (creates a temporary context) or the name of an existing context"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      }
+    },
+    {
+      "name": "zap_start_spider",
+      "description": "Start the spider. The target can be a URL (creates a temporary context) or the name of an existing context. Returns a scan_id for use with zap_stop_spider and zap_get_spider_status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "The target: a URL to spider (creates a temporary context) or the name of an existing context"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      }
+    },
+    {
+      "name": "zap_version",
+      "description": "Get the ZAP version",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "zap_get_ajax_spider_status",
+      "description": "Get the status of the AJAX spider plan, note that this will only be 0, 50, or 100.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "description": "The scan_id returned by zap_start_ajax_spider (e.g. ajaxspider-1)"
+          }
+        },
+        "required": [
+          "scan_id"
+        ]
+      }
+    },
+    {
+      "name": "zap_create_context",
+      "description": "Create a ZAP context with the given name, URL and optional include/exclude regexes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name for the context"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL to include in the context"
+          },
+          "include_regexes": {
+            "type": "array",
+            "description": "Additional include regexes for the context",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exclude_regexes": {
+            "type": "array",
+            "description": "Exclude regexes for the context",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "zap_get_passive_scan_status",
+      "description": "Get the passive scan queue status. Returns the number of records waiting to be passively scanned.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "zap_start_active_scan",
+      "description": "Start the active scan. The target can be a URL (creates a temporary context) or the name of an existing context. Optionally specify a scan policy. Returns a scan_id for use with zap_stop_active_scan and zap_get_active_scan_status. The target URL should be in the sites tree (e.g. spider first).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "The target: a URL to scan (creates a temporary context) or the name of an existing context"
+          },
+          "policy": {
+            "type": "string",
+            "description": "Optional scan policy name (see zap://scan-policies resource for available policies)"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      }
+    },
+    {
+      "name": "zap_list_resources",
+      "description": "List available ZAP MCP resources (URI, name, description). Useful for clients that only support tools. Use zap_read_resource to read a resource by URI.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "zap_info",
+      "description": "Get basic ZAP information",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "zap_stop_active_scan",
+      "description": "Stop the active scan plan if it is running.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "description": "The scan_id returned by zap_start_active_scan (e.g. ascan-1)"
+          }
+        },
+        "required": [
+          "scan_id"
+        ]
+      }
+    },
+    {
+      "name": "zap_get_spider_status",
+      "description": "Get the status of the spider plan.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "description": "The scan_id returned by zap_start_spider (e.g. spider-1)"
+          }
+        },
+        "required": [
+          "scan_id"
+        ]
+      }
+    },
+    {
+      "name": "zap_stop_spider",
+      "description": "Stop the spider plan if it is running.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "description": "The scan_id returned by zap_start_spider (e.g. spider-1)"
+          }
+        },
+        "required": [
+          "scan_id"
+        ]
+      }
+    },
+    {
+      "name": "zap_get_active_scan_status",
+      "description": "Get the status of the active scan plan.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "description": "The scan_id returned by zap_start_active_scan (e.g. ascan-1)"
+          }
+        },
+        "required": [
+          "scan_id"
+        ]
+      }
+    },
+    {
+      "name": "zap_read_resource",
+      "description": "Read a ZAP MCP resource by URI. Use zap_list_resources to discover available URIs (including templates such as zap://history/{id}).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string",
+            "description": "The resource URI to read (e.g. zap://alerts or zap://history/123)"
+          }
+        },
+        "required": [
+          "uri"
+        ]
+      }
+    },
+    {
+      "name": "zap_get_history",
+      "description": "Get selected parts of a ZAP history entry. Defaults to request and response headers. Use fields to include bodies, and body_offset/max_body_chars to page through large bodies (negative body_offset counts from the end). Prefer this over zap://history/{id} when bodies may be large.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The history entry ID (e.g. 123 from zap://history/123)"
+          },
+          "fields": {
+            "type": "array",
+            "description": "Optional list of fields to include: requestHeader, requestBody, responseHeader, responseBody. Defaults to requestHeader and responseHeader.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "body_offset": {
+            "type": "string",
+            "description": "Optional start index into each included body (0-based). Negative values count from the end (e.g. -2000 returns the last 2000 characters when used with max_body_chars)."
+          },
+          "max_body_chars": {
+            "type": "string",
+            "description": "Optional maximum characters to return for each included body (default 4000). Applies with body_offset to both request and response bodies."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "zap_generate_report",
+      "description": "Generate a ZAP report. Use the zap://report-templates resource to list available template names.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "The full path where the report file will be written (e.g. /tmp/report.html)"
+          },
+          "template": {
+            "type": "string",
+            "description": "The report template config name (e.g. traditional-html). See zap://report-templates for available templates."
+          },
+          "title": {
+            "type": "string",
+            "description": "Optional title for the report"
+          }
+        },
+        "required": [
+          "file_path",
+          "template"
+        ]
+      }
+    }
+  ]
+}

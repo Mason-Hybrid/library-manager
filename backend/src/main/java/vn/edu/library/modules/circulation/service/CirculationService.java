@@ -12,8 +12,10 @@ import vn.edu.library.modules.circulation.domain.LoanRepository;
 import vn.edu.library.modules.circulation.domain.LoanTransaction;
 import vn.edu.library.modules.history.domain.EventType;
 import vn.edu.library.modules.history.service.IHistoryAuditService;
+import vn.edu.library.modules.policy.domain.BorrowingPolicy;
 import vn.edu.library.modules.policy.service.IBorrowingPolicyService;
 import vn.edu.library.modules.reader.domain.Reader;
+import vn.edu.library.modules.reader.domain.ReaderGroup;
 import vn.edu.library.modules.reader.service.IReaderService;
 import vn.edu.library.modules.reservation.domain.Reservation;
 import vn.edu.library.modules.reservation.domain.ReservationStatus;
@@ -46,6 +48,10 @@ class CirculationService implements ICirculationService {
 
     private OffsetDateTime now() { return OffsetDateTime.now(clock); }
 
+    private BorrowingPolicy applicablePolicy(ReaderGroup group, DocType dt) {
+        return policy.findApplicablePolicy(group, dt).orElseThrow(() -> BusinessException.msg(22));
+    }
+
     private Reader validReader(Reader r) {                                         // UC-04 BR 01
         if (!readers.checkCardStatus(r)) throw BusinessException.msg(13);
         if (policy.blockOverdue() && loanQuery.hasOverdue(r.readerId())) throw BusinessException.msg(14);
@@ -58,7 +64,7 @@ class CirculationService implements ICirculationService {
 
     /** Đang mượn + phiếu giữ chỗ khác + số bản trong danh sách không vượt hạn mức (UC-04 BR 03). */
     private void checkQuota(Reader r, List<ItemRef> items, DocType dt) {
-        var p = policy.getApplicablePolicy(r.readerGroup(), dt);
+        var p = applicablePolicy(r.readerGroup(), dt);
         int current = loanQuery.countActiveLoans(r.readerId(), dt) + reservations.countActive(r.readerId(), dt, reservationIds(items));
         int adding = (int) items.stream().filter(i -> catalog.titleOfCopy(i.copyId()).docType() == dt).count();
         policy.validateQuota(p, current, adding, 19);
@@ -69,7 +75,7 @@ class CirculationService implements ICirculationService {
     public ReaderDesk checkReader(String code) {
         Reader r = validReader(readers.findByCode(code).orElseThrow(() -> BusinessException.msg(12)));
         var quotas = Arrays.stream(DocType.values()).map(dt -> {
-            var p = policy.getApplicablePolicy(r.readerGroup(), dt);
+            var p = applicablePolicy(r.readerGroup(), dt);
             int used = loanQuery.countActiveLoans(r.readerId(), dt) + reservations.countActive(r.readerId(), dt, List.of());
             return new Quota(dt.name(), dt.label, p.maxItems(), Math.max(0, p.maxItems() - used));
         }).toList();
@@ -78,16 +84,27 @@ class CirculationService implements ICirculationService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public DeskItem validateItem(long readerId, List<ItemRef> items, String barcode) {     // UC-04 BR 02, BR 03
+    public DeskItem validateItem(long readerId, List<ItemRef> items, String barcode) {
+        return validateItem(readerId, items, barcode, "Hệ thống");
+    }
+
+    @Override
+    public DeskItem validateItem(long readerId, List<ItemRef> items, String barcode, String performedBy) { // UC-04 BR 02, BR 03
         Reader r = readers.get(readerId);
         BookCopy c = catalog.findCopyByBarcode(barcode).orElseThrow(() -> BusinessException.msg(15));
         if (items.stream().anyMatch(i -> i.copyId() == c.copyId())) throw BusinessException.msg(15);
         if (c.usageMode() == UsageMode.READ_ONLY) throw BusinessException.msg(16);
         Reservation res = null;
         if (c.status() == CopyStatus.RESERVED) {
-            res = reservations.findActiveByCopy(c.copyId()).filter(x -> x.readerId() == readerId).orElse(null);
-            if (res == null) throw BusinessException.msg(17, Map.of("MA_BAN", c.barcode(), "TRANG_THAI", "Đang giữ chỗ cho người khác"));
+            Reservation activeRes = reservations.findActiveByCopy(c.copyId()).orElse(null);
+            if (activeRes != null && !activeRes.expiresAt().isAfter(now())) {
+                reservations.expireHoldIfOverdue(activeRes.reservationId(), performedBy);
+                throw BusinessException.msg(17, Map.of("MA_BAN", c.barcode(), "TRANG_THAI", "Hết hạn giữ sách"));
+            }
+            if (activeRes == null || activeRes.readerId() != readerId) {
+                throw BusinessException.msg(17, Map.of("MA_BAN", c.barcode(), "TRANG_THAI", "Đang giữ chỗ cho người khác"));
+            }
+            res = activeRes;
         } else if (c.status() != CopyStatus.AVAILABLE) {
             throw BusinessException.msg(17, Map.of("MA_BAN", c.barcode(), "TRANG_THAI", c.status().label));
         }
@@ -100,7 +117,7 @@ class CirculationService implements ICirculationService {
         var all = new ArrayList<>(items);
         all.add(new ItemRef(c.copyId(), resId));
         checkQuota(r, all, t.docType());
-        var p = policy.getApplicablePolicy(r.readerGroup(), t.docType());
+        var p = applicablePolicy(r.readerGroup(), t.docType());
         return new DeskItem(c.copyId(), c.barcode(), t.titleId(), t.title(), t.docType().label, resId,
                 res == null ? null : res.code(), Codes.date(now().plusDays(p.loanDays())));
     }
@@ -109,6 +126,10 @@ class CirculationService implements ICirculationService {
     @Transactional
     public List<LoanLine> borrow(long readerId, List<ItemRef> items, String by) {
         if (items == null || items.isEmpty()) throw BusinessException.msg(20);                      // BR 04
+        var seenCopies = new HashSet<Long>();
+        for (ItemRef i : items) {
+            if (!seenCopies.add(i.copyId())) throw BusinessException.msg(15);
+        }
         Reader r = validReader(readers.lock(readerId));
         var sorted = items.stream().sorted(Comparator.comparingLong(ItemRef::copyId)).toList();
         var copies = new LinkedHashMap<ItemRef, BookCopy>();
@@ -136,7 +157,7 @@ class CirculationService implements ICirculationService {
         for (ItemRef i : sorted) {                                                                  // BR 07
             BookCopy c = copies.get(i);
             BookTitle t = catalog.getTitle(c.titleId()).orElseThrow();
-            var p = policy.getApplicablePolicy(r.readerGroup(), t.docType());
+            var p = applicablePolicy(r.readerGroup(), t.docType());
             LoanTransaction l;
             try {
                 l = loans.insert(readerId, c.copyId(), p.policyId(), i.reservationId(), now(), now().plusDays(p.loanDays()));
@@ -179,8 +200,13 @@ class CirculationService implements ICirculationService {
         Reader r = readers.get(l.readerId());
         if (!readers.checkCardStatus(r))
             throw new BusinessException("RENEW_CARD", "Thẻ độc giả đã hết hạn hoặc đang bị khóa. Không thể gia hạn.");
+        var cur = now();
+        if (l.overdueAt(cur))
+            throw new BusinessException("RENEW_OVERDUE", "Phiếu mượn đã quá hạn, không thể gia hạn. Vui lòng mang sách đến quầy để trả.");
+        if (policy.blockOverdue() && loanQuery.hasOverdue(r.readerId()))
+            throw new BusinessException("RENEW_OVERDUE", "Độc giả đang có tài liệu quá hạn chưa trả. Vui lòng trả sách trước khi gia hạn.");
         BookTitle t = catalog.titleOfCopy(l.copyId());
-        var p = policy.getApplicablePolicy(r.readerGroup(), t.docType());                 // quy định hiện hành
+        var p = applicablePolicy(r.readerGroup(), t.docType());                 // quy định hiện hành
         if (l.renewCount() >= p.maxRenewals())
             throw new BusinessException("RENEW_LIMIT", "Đã gia hạn tối đa " + p.maxRenewals() + " lần theo quy định hiện hành.");
         if (reservations.titleHasActiveReservation(t.titleId()))                              // Bảng 3.7, xem rủi ro R-06
@@ -198,10 +224,11 @@ class CirculationService implements ICirculationService {
         var t = catalog.titleOfCopy(l.copyId());
         var r = readers.get(l.readerId());
         boolean over = l.overdueAt(now());
+        int maxRenewals = policy.findApplicablePolicy(r.readerGroup(), t.docType()).map(BorrowingPolicy::maxRenewals).orElse(0);
         return new LoanRow(l.loanId(), l.code(), t.titleId(), t.title(), c.barcode(), r.readerCode(), r.fullName(),
                 Codes.date(l.borrowedAt()), Codes.date(l.dueAt()), over ? "OVERDUE" : l.status().name(),
                 over ? "Quá hạn" : l.status().label, over, policy.getPolicy(l.policyId()).version(),
-                l.renewCount(), policy.getApplicablePolicy(r.readerGroup(), t.docType()).maxRenewals());
+                l.renewCount(), maxRenewals);
     }
 
     @Override
@@ -212,28 +239,36 @@ class CirculationService implements ICirculationService {
     @Transactional(readOnly = true)
     public List<LoanRow> activeLoans() { return loans.findActive().stream().map(this::row).toList(); }
 
-    /** Đối soát: Sẵn sàng + Đang giữ chỗ + Đang mượn = tổng bản hợp lệ; mỗi bản tối đa 1 phiếu đặt, 1 phiếu mượn. */
+    /** Đối soát toàn bộ đầu sách và bản sách, bao gồm READ_ONLY, DAMAGED và LOST. */
     @Override
     @Transactional(readOnly = true)
     public List<ReconcileRow> reconcile() {
         var out = new ArrayList<ReconcileRow>();
         for (BookTitle t : catalog.allTitles()) {
-            var cs = catalog.copiesOf(t.titleId()).stream().filter(c -> c.usageMode() == UsageMode.BORROWABLE).toList();
-            if (cs.isEmpty()) continue;
-            int a = 0, rs = 0, b = 0, valid = 0, bad = 0;
+            var cs = catalog.copiesOf(t.titleId());
+            int a = 0, rs = 0, b = 0, damaged = 0, lost = 0, readOnly = 0, valid = 0, bad = 0;
             for (BookCopy c : cs) {
+                boolean hasRes = reservations.findActiveByCopy(c.copyId()).isPresent();
+                int nLoan = loans.countActiveByCopy(c.copyId());
+                if (c.usageMode() == UsageMode.READ_ONLY) {
+                    readOnly++;
+                    if (c.status() == CopyStatus.DAMAGED) damaged++;
+                    else if (c.status() == CopyStatus.LOST) lost++;
+                    if (hasRes || nLoan > 0 || c.status() == CopyStatus.RESERVED || c.status() == CopyStatus.BORROWED) bad++;
+                    continue;
+                }
                 switch (c.status()) {
                     case AVAILABLE -> a++;
                     case RESERVED -> rs++;
                     case BORROWED -> b++;
-                    default -> { }
+                    case DAMAGED -> damaged++;
+                    case LOST -> lost++;
                 }
                 if (c.status() != CopyStatus.DAMAGED && c.status() != CopyStatus.LOST) valid++;
-                boolean hasRes = reservations.findActiveByCopy(c.copyId()).isPresent();
-                int nLoan = loans.countActiveByCopy(c.copyId());
                 if (nLoan > 1 || (c.status() == CopyStatus.RESERVED) != hasRes || (c.status() == CopyStatus.BORROWED) != (nLoan == 1)) bad++;
             }
-            out.add(new ReconcileRow(t.titleId(), t.title(), a, rs, b, valid, bad, a + rs + b == valid && bad == 0));
+            out.add(new ReconcileRow(t.titleId(), t.title(), a, rs, b, damaged, lost, readOnly, valid, cs.size(), bad,
+                    a + rs + b == valid && bad == 0));
         }
         return out;
     }

@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2480" height="1620" viewBox="0 0 2480 1620" font-family="Arial, Helvetica, sans-serif">
+  <rect width="2480" height="1620" fill="#E5E7EB"/>
+
+  <g transform="translate(40,40)">
+    <rect width="780" height="460" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <rect width="144" height="460" fill="#F3F4F6" stroke="#374151" stroke-width="1"/>
+    <rect x="14" y="18" width="28" height="28" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.5"/>
+    <text x="49" y="37" font-size="11" font-weight="700" fill="#111827">Thư viện</text>
+    <rect x="12" y="68" width="120" height="28" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.5"/>
+    <text x="22" y="86" font-size="11" font-weight="700" fill="#111827">Tra cứu</text>
+    <text x="22" y="120" font-size="11" fill="#374151">Sách của tôi</text>
+    <rect x="12" y="410" width="120" height="32" fill="#1F2937"/>
+    <text x="40" y="430" font-size="11" font-weight="700" fill="#FFFFFF">Đăng nhập</text>
+    <rect x="164" y="20" width="596" height="132" fill="#F3F4F6" stroke="#1F2937" stroke-width="1.5"/>
+    <text x="182" y="52" font-size="18" font-weight="700" fill="#111827">Danh mục tài liệu thư viện</text>
+    <text x="182" y="72" font-size="11" fill="#4B5563">Tra cứu theo tên sách, tác giả, ISBN hoặc mã đầu sách.</text>
+    <rect x="614" y="34" width="60" height="44" fill="#FFFFFF" stroke="#9CA3AF"/><text x="634" y="60" font-size="14" font-weight="700">13</text>
+    <rect x="684" y="34" width="60" height="44" fill="#FFFFFF" stroke="#9CA3AF"/><text x="704" y="60" font-size="14" font-weight="700">17</text>
+    <rect x="182" y="88" width="464" height="30" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+    <text x="194" y="107" font-size="11" fill="#6B7280">Ví dụ: kien truc, Đặng Thị, T01</text>
+    <rect x="656" y="88" width="88" height="30" fill="#1F2937"/><text x="678" y="107" font-size="11" font-weight="700" fill="#FFFFFF">Tìm kiếm</text>
+    <rect x="182" y="126" width="70" height="18" fill="#1F2937"/><text x="198" y="139" font-size="10" fill="#FFFFFF">Tất cả</text>
+    <rect x="260" y="126" width="76" height="18" fill="#FFFFFF" stroke="#374151"/><text x="274" y="139" font-size="10" fill="#111827">Giáo trình</text>
+    <rect x="344" y="126" width="76" height="18" fill="#FFFFFF" stroke="#374151"/><text x="357" y="139" font-size="10" fill="#111827">Tham khảo</text>
+    <text x="164" y="176" font-size="11" font-weight="700" fill="#111827">Danh mục hiện hành · 13 đầu sách</text>
+    <rect x="608" y="160" width="74" height="22" fill="#1F2937"/><text x="624" y="175" font-size="10" fill="#FFFFFF">Kệ bìa</text>
+    <rect x="686" y="160" width="74" height="22" fill="#FFFFFF" stroke="#374151"/><text x="703" y="175" font-size="10" fill="#111827">Mục lục</text>
+    <g transform="translate(164,196)">
+      <rect width="290" height="114" fill="#FFFFFF" stroke="#9CA3AF"/>
+      <rect x="12" y="12" width="60" height="90" fill="#E5E7EB" stroke="#4B5563"/><line x1="12" y1="12" x2="72" y2="102" stroke="#6B7280"/><line x1="72" y1="12" x2="12" y2="102" stroke="#6B7280"/>
+      <text x="84" y="32" font-size="12" font-weight="700">Kiến trúc và thiết kế phần mềm</text><text x="84" y="50" font-size="10" fill="#4B5563">Tầng 2 · GT-A01 · 1/1 bản</text><rect x="84" y="76" width="192" height="26" fill="#1F2937"/><text x="155" y="93" font-size="10" font-weight="700" fill="#FFFFFF">Đặt mượn</text>
+    </g>
+    <g transform="translate(470,196)">
+      <rect width="290" height="114" fill="#FFFFFF" stroke="#9CA3AF"/>
+      <rect x="12" y="12" width="60" height="90" fill="#E5E7EB" stroke="#4B5563"/><line x1="12" y1="12" x2="72" y2="102" stroke="#6B7280"/><line x1="72" y1="12" x2="12" y2="102" stroke="#6B7280"/>
+      <text x="84" y="32" font-size="12" font-weight="700">Cơ sở dữ liệu</text><text x="84" y="50" font-size="10" fill="#4B5563">Tầng 2 · GT-A01 · 3/4 bản</text><rect x="84" y="76" width="192" height="26" fill="#1F2937"/><text x="155" y="93" font-size="10" font-weight="700" fill="#FFFFFF">Đặt mượn</text>
+    </g>
+    <g transform="translate(164,324)">
+      <rect width="290" height="114" fill="#FFFFFF" stroke="#9CA3AF"/>
+      <rect x="12" y="12" width="60" height="90" fill="#E5E7EB" stroke="#4B5563"/><line x1="12" y1="12" x2="72" y2="102" stroke="#6B7280"/><line x1="72" y1="12" x2="12" y2="102" stroke="#6B7280"/>
+      <text x="84" y="32" font-size="12" font-weight="700">Mạng máy tính</text><text x="84" y="50" font-size="10" fill="#4B5563">Tầng 2 · GT-A02 · 0/2 bản</text><rect x="84" y="76" width="192" height="26" fill="#FFFFFF" stroke="#374151"/><text x="155" y="93" font-size="10" font-weight="700" fill="#111827">Đặt mượn</text>
+    </g>
+    <g transform="translate(470,324)">
+      <rect width="290" height="114" fill="#FFFFFF" stroke="#9CA3AF"/>
+      <rect x="12" y="12" width="60" height="90" fill="#E5E7EB" stroke="#4B5563"/><line x1="12" y1="12" x2="72" y2="102" stroke="#6B7280"/><line x1="72" y1="12" x2="12" y2="102" stroke="#6B7280"/>
+      <text x="84" y="32" font-size="12" font-weight="700">Từ điển thuật ngữ CNTT</text><text x="84" y="50" font-size="10" fill="#4B5563">Tầng 1 · Chỉ đọc tại chỗ</text><rect x="84" y="76" width="192" height="26" fill="#FFFFFF" stroke="#374151"/><text x="155" y="93" font-size="10" font-weight="700" fill="#111827">Đặt mượn</text>
+    </g>
+  </g>
+
+  <g transform="translate(860,40)">
+    <rect width="240" height="460" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <rect width="240" height="42" fill="#F3F4F6" stroke="#374151"/>
+    <text x="14" y="26" font-size="12" font-weight="700">Thư viện Đại học</text>
+    <rect x="14" y="58" width="212" height="86" fill="#F3F4F6" stroke="#1F2937"/>
+    <text x="26" y="82" font-size="13" font-weight="700">Danh mục tài liệu</text>
+    <rect x="24" y="96" width="192" height="32" fill="#FFFFFF" stroke="#374151"/>
+    <text x="34" y="116" font-size="10" fill="#6B7280">Tìm tên sách, tác giả...</text>
+    <rect x="14" y="162" width="212" height="128" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <rect x="24" y="176" width="56" height="84" fill="#E5E7EB" stroke="#4B5563"/><line x1="24" y1="176" x2="80" y2="260" stroke="#6B7280"/><line x1="80" y1="176" x2="24" y2="260" stroke="#6B7280"/>
+    <text x="90" y="198" font-size="11" font-weight="700">Kiến trúc PM</text><text x="90" y="216" font-size="10" fill="#4B5563">1 / 1 bản</text><rect x="90" y="232" width="124" height="28" fill="#1F2937"/><text x="128" y="250" font-size="10" fill="#FFFFFF">Đặt mượn</text>
+    <rect x="14" y="306" width="212" height="128" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <rect x="24" y="320" width="56" height="84" fill="#E5E7EB" stroke="#4B5563"/><line x1="24" y1="320" x2="80" y2="404" stroke="#6B7280"/><line x1="80" y1="320" x2="24" y2="404" stroke="#6B7280"/>
+    <text x="90" y="342" font-size="11" font-weight="700">Cơ sở dữ liệu</text><text x="90" y="360" font-size="10" fill="#4B5563">3 / 4 bản</text><rect x="90" y="376" width="124" height="28" fill="#1F2937"/><text x="128" y="394" font-size="10" fill="#FFFFFF">Đặt mượn</text>
+  </g>
+
+  <g transform="translate(1140,40)">
+    <rect width="630" height="460" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <rect width="310" height="460" fill="#F3F4F6" stroke="#374151"/>
+    <rect x="28" y="28" width="32" height="32" fill="#FFFFFF" stroke="#1F2937"/>
+    <text x="70" y="49" font-size="13" font-weight="700">Thư viện Đại học</text>
+    <text x="28" y="138" font-size="22" font-weight="700" fill="#111827">Tra cứu, đặt mượn và</text>
+    <text x="28" y="166" font-size="22" font-weight="700" fill="#111827">quản lý kho sách.</text>
+    <rect x="28" y="196" width="254" height="128" fill="#E5E7EB" stroke="#4B5563"/><line x1="28" y1="196" x2="282" y2="324" stroke="#6B7280"/><line x1="282" y1="196" x2="28" y2="324" stroke="#6B7280"/>
+    <text x="28" y="428" font-size="10" fill="#4B5563">Nhóm 8 · Kiến trúc và thiết kế phần mềm</text>
+    <text x="352" y="102" font-size="22" font-weight="700">Đăng nhập</text>
+    <text x="352" y="124" font-size="11" fill="#4B5563">Sử dụng tài khoản thư viện đã được cấp.</text>
+    <rect x="352" y="148" width="236" height="34" fill="#FFFFFF" stroke="#374151"/><text x="364" y="169" font-size="11">sv001</text>
+    <rect x="352" y="194" width="236" height="34" fill="#FFFFFF" stroke="#374151"/><text x="364" y="215" font-size="11">••••••••</text>
+    <rect x="352" y="242" width="236" height="36" fill="#1F2937"/><text x="444" y="264" font-size="12" font-weight="700" fill="#FFFFFF">Đăng nhập</text>
+    <rect x="352" y="302" width="236" height="114" fill="#F9FAFB" stroke="#6B7280" stroke-dasharray="4 3"/>
+    <text x="366" y="324" font-size="11" font-weight="700">Tài khoản dùng thử</text>
+    <rect x="366" y="336" width="100" height="30" fill="#FFFFFF" stroke="#9CA3AF"/><text x="378" y="355" font-size="10" font-weight="700">sv001</text>
+    <rect x="474" y="336" width="100" height="30" fill="#FFFFFF" stroke="#9CA3AF"/><text x="486" y="355" font-size="10" font-weight="700">sv002</text>
+    <rect x="366" y="374" width="100" height="30" fill="#FFFFFF" stroke="#9CA3AF"/><text x="378" y="393" font-size="10" font-weight="700">thuthu01</text>
+    <rect x="474" y="374" width="100" height="30" fill="#FFFFFF" stroke="#9CA3AF"/><text x="486" y="393" font-size="10" font-weight="700">quanly01</text>
+  </g>
+
+  <g transform="translate(1810,40)">
+    <rect width="630" height="460" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <text x="28" y="46" font-size="18" font-weight="700">Xác nhận đặt mượn</text>
+    <line x1="28" y1="62" x2="602" y2="62" stroke="#D1D5DB" stroke-width="1.5"/>
+    <rect x="28" y="84" width="360" height="310" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <rect x="44" y="102" width="102" height="148" fill="#E5E7EB" stroke="#4B5563"/><line x1="44" y1="102" x2="146" y2="250" stroke="#6B7280"/><line x1="146" y1="102" x2="44" y2="250" stroke="#6B7280"/>
+    <text x="162" y="126" font-size="14" font-weight="700">Kiến trúc và thiết kế</text>
+    <text x="162" y="144" font-size="14" font-weight="700">phần mềm</text>
+    <text x="162" y="168" font-size="10" fill="#4B5563">Quầy mượn trả tầng 2</text>
+    <text x="162" y="186" font-size="10" fill="#4B5563">Giữ chỗ 24 giờ</text>
+    <rect x="162" y="216" width="114" height="32" fill="#1F2937"/><text x="180" y="236" font-size="10" font-weight="700" fill="#FFFFFF">Xác nhận đặt</text>
+    <rect x="284" y="216" width="84" height="32" fill="#FFFFFF" stroke="#374151"/><text x="304" y="236" font-size="10" font-weight="700">Quay lại</text>
+    <rect x="408" y="84" width="194" height="310" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <text x="424" y="114" font-size="13" font-weight="700">Quy trình nhận sách</text>
+    <rect x="424" y="132" width="162" height="62" fill="#F9FAFB" stroke="#6B7280" stroke-dasharray="4 3"/><text x="436" y="158" font-size="11" font-weight="700">Xác nhận đặt mượn</text>
+    <rect x="424" y="206" width="162" height="62" fill="#F9FAFB" stroke="#6B7280" stroke-dasharray="4 3"/><text x="436" y="232" font-size="11" font-weight="700">Đến quầy tầng 2</text>
+    <rect x="424" y="280" width="162" height="62" fill="#F9FAFB" stroke="#6B7280" stroke-dasharray="4 3"/><text x="436" y="306" font-size="11" font-weight="700">Nhận sách tại quầy</text>
+  </g>
+
+  <g transform="translate(40,540)">
+    <rect width="780" height="460" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <text x="28" y="46" font-size="18" font-weight="700">Tổng quan thư viện</text>
+    <line x1="28" y1="62" x2="752" y2="62" stroke="#D1D5DB" stroke-width="1.5"/>
+    <rect x="28" y="82" width="110" height="66" fill="#F9FAFB" stroke="#9CA3AF"/><text x="40" y="102" font-size="10" fill="#4B5563">Đầu sách</text><text x="40" y="132" font-size="22" font-weight="700">13</text>
+    <rect x="150" y="82" width="110" height="66" fill="#F9FAFB" stroke="#9CA3AF"/><text x="162" y="102" font-size="10" fill="#4B5563">Bản sách</text><text x="162" y="132" font-size="22" font-weight="700">30</text>
+    <rect x="272" y="82" width="110" height="66" fill="#F9FAFB" stroke="#9CA3AF"/><text x="284" y="102" font-size="10" fill="#4B5563">Đang mượn</text><text x="284" y="132" font-size="22" font-weight="700">8</text>
+    <rect x="394" y="82" width="110" height="66" fill="#F9FAFB" stroke="#9CA3AF"/><text x="406" y="102" font-size="10" fill="#4B5563">Giữ chỗ</text><text x="406" y="132" font-size="22" font-weight="700">1</text>
+    <rect x="516" y="82" width="110" height="66" fill="#F9FAFB" stroke="#6B7280" stroke-dasharray="4 3"/><text x="528" y="102" font-size="10" fill="#4B5563">Quá hạn</text><text x="528" y="132" font-size="22" font-weight="700">1</text>
+    <rect x="638" y="82" width="114" height="66" fill="#F9FAFB" stroke="#9CA3AF"/><text x="650" y="102" font-size="10" fill="#4B5563">GD hôm nay</text><text x="650" y="132" font-size="22" font-weight="700">1</text>
+    <rect x="28" y="170" width="352" height="252" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <circle cx="122" cy="296" r="56" fill="none" stroke="#E5E7EB" stroke-width="18"/>
+    <circle cx="122" cy="296" r="56" fill="none" stroke="#1F2937" stroke-width="18" stroke-dasharray="211 352" transform="rotate(-90 122 296)"/>
+    <circle cx="122" cy="296" r="56" fill="none" stroke="#6B7280" stroke-width="18" stroke-dasharray="94 352" stroke-dashoffset="-211" transform="rotate(-90 122 296)"/>
+    <text x="122" y="302" text-anchor="middle" font-size="20" font-weight="700">30</text>
+    <text x="206" y="274" font-size="12">Sẵn sàng: 18 (60%)</text>
+    <text x="206" y="300" font-size="12">Đang mượn: 8 (27%)</text>
+    <text x="206" y="326" font-size="12">Khác: 4 (13%)</text>
+    <rect x="400" y="170" width="352" height="252" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <text x="420" y="204" font-size="13" font-weight="700">Đầu sách được mượn và đặt nhiều</text>
+    <text x="420" y="242" font-size="11">Mạng máy tính</text><rect x="420" y="250" width="310" height="8" fill="#E5E7EB"/><rect x="420" y="250" width="310" height="8" fill="#374151"/>
+    <text x="420" y="290" font-size="11">Kiểm thử phần mềm</text><rect x="420" y="298" width="310" height="8" fill="#E5E7EB"/><rect x="420" y="298" width="155" height="8" fill="#374151"/>
+    <text x="420" y="338" font-size="11">Cơ sở dữ liệu</text><rect x="420" y="346" width="310" height="8" fill="#E5E7EB"/><rect x="420" y="346" width="78" height="8" fill="#374151"/>
+  </g>
+
+  <g transform="translate(860,540)">
+    <rect width="780" height="460" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <text x="28" y="46" font-size="18" font-weight="700">Lập phiếu mượn tại quầy</text>
+    <line x1="28" y1="62" x2="752" y2="62" stroke="#D1D5DB" stroke-width="1.5"/>
+    <rect x="28" y="84" width="346" height="340" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <text x="46" y="114" font-size="14" font-weight="700">Độc giả</text>
+    <rect x="46" y="128" width="222" height="34" fill="#FFFFFF" stroke="#374151"/><text x="58" y="149" font-size="11">SV001</text>
+    <rect x="276" y="128" width="80" height="34" fill="#1F2937"/><text x="292" y="149" font-size="11" font-weight="700" fill="#FFFFFF">Kiểm tra</text>
+    <rect x="46" y="178" width="310" height="58" fill="#F9FAFB" stroke="#6B7280" stroke-dasharray="4 3"/>
+    <text x="60" y="204" font-size="12" font-weight="700">Nguyễn Văn An</text><text x="60" y="222" font-size="10" fill="#4B5563">SV001 · Sinh viên · Thẻ hoạt động</text>
+    <rect x="46" y="254" width="150" height="54" fill="#F9FAFB" stroke="#9CA3AF"/><text x="58" y="274" font-size="10">Giáo trình còn</text><text x="58" y="296" font-size="15" font-weight="700">9 / 10</text>
+    <rect x="206" y="254" width="150" height="54" fill="#F9FAFB" stroke="#9CA3AF"/><text x="218" y="274" font-size="10">Tham khảo còn</text><text x="218" y="296" font-size="15" font-weight="700">5 / 5</text>
+    <rect x="394" y="84" width="358" height="340" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <text x="412" y="114" font-size="14" font-weight="700">Bản sách cho lượt mượn</text>
+    <rect x="412" y="128" width="248" height="34" fill="#FFFFFF" stroke="#374151"/><text x="424" y="149" font-size="11" fill="#6B7280">Nhập hoặc quét mã bản sách</text>
+    <rect x="668" y="128" width="66" height="34" fill="#FFFFFF" stroke="#374151"/><text x="686" y="149" font-size="11" font-weight="700">Thêm</text>
+    <rect x="412" y="182" width="322" height="52" fill="#F9FAFB" stroke="#6B7280" stroke-dasharray="4 3"/><text x="426" y="206" font-size="12" font-weight="700">Cơ sở dữ liệu</text><text x="426" y="222" font-size="10" fill="#4B5563">BS0201 · hạn 23/02/2027</text>
+    <rect x="412" y="246" width="322" height="52" fill="#F9FAFB" stroke="#6B7280" stroke-dasharray="4 3"/><text x="426" y="270" font-size="12" font-weight="700">Kiến trúc và thiết kế phần mềm</text><text x="426" y="286" font-size="10" fill="#4B5563">BS0101 · hạn 23/02/2027</text>
+    <rect x="412" y="366" width="322" height="40" fill="#1F2937"/><text x="498" y="390" font-size="12" font-weight="700" fill="#FFFFFF">Xác nhận lập phiếu (2 bản)</text>
+  </g>
+
+  <g transform="translate(1680,540)">
+    <rect width="760" height="460" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <text x="28" y="46" font-size="18" font-weight="700">Trả sách và gia hạn</text>
+    <line x1="28" y1="62" x2="732" y2="62" stroke="#D1D5DB" stroke-width="1.5"/>
+    <rect x="28" y="84" width="468" height="176" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <rect x="46" y="106" width="432" height="34" fill="#FFFFFF" stroke="#374151"/><text x="58" y="127" font-size="11">BS0301</text>
+    <rect x="46" y="154" width="108" height="28" fill="#1F2937"/><text x="64" y="172" font-size="10" fill="#FFFFFF">Bình thường</text>
+    <rect x="162" y="154" width="84" height="28" fill="#FFFFFF" stroke="#374151"/><text x="180" y="172" font-size="10">Hư hỏng</text>
+    <rect x="254" y="154" width="60" height="28" fill="#FFFFFF" stroke="#374151"/><text x="274" y="172" font-size="10">Mất</text>
+    <rect x="46" y="200" width="432" height="38" fill="#1F2937"/><text x="210" y="223" font-size="12" font-weight="700" fill="#FFFFFF">Xác nhận trả sách</text>
+    <rect x="516" y="84" width="216" height="80" fill="#F9FAFB" stroke="#9CA3AF"/><text x="534" y="110" font-size="11" fill="#4B5563">Đang cho mượn</text><text x="534" y="144" font-size="24" font-weight="700">8</text>
+    <rect x="516" y="180" width="216" height="80" fill="#F9FAFB" stroke="#6B7280" stroke-dasharray="4 3"/><text x="534" y="206" font-size="11" fill="#4B5563">Phiếu quá hạn</text><text x="534" y="240" font-size="24" font-weight="700">1</text>
+    <rect x="28" y="284" width="704" height="140" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <rect x="28" y="284" width="704" height="34" fill="#E5E7EB" stroke="#374151"/>
+    <text x="46" y="305" font-size="11" font-weight="700">BẢN SÁCH · ĐẦU SÁCH · ĐỘC GIẢ · HẠN TRẢ · GIA HẠN</text>
+    <text x="46" y="352" font-size="11">BS0301 · Lập trình hướng đối tượng · SV003 · 07/12/2026 (Quá hạn)</text>
+    <text x="46" y="392" font-size="11">BS0401 · Mạng máy tính · GV001 · 18/02/2027</text>
+  </g>
+
+  <g transform="translate(40,1040)">
+    <rect width="580" height="520" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <text x="24" y="42" font-size="17" font-weight="700">Sách của tôi</text>
+    <rect x="24" y="64" width="166" height="68" fill="#F9FAFB" stroke="#9CA3AF"/><text x="36" y="88" font-size="10">Đang mượn</text><text x="36" y="116" font-size="20" font-weight="700">1</text>
+    <rect x="206" y="64" width="166" height="68" fill="#F9FAFB" stroke="#9CA3AF"/><text x="218" y="88" font-size="10">Đặt chờ nhận</text><text x="218" y="116" font-size="20" font-weight="700">1</text>
+    <rect x="388" y="64" width="168" height="68" fill="#F9FAFB" stroke="#9CA3AF"/><text x="400" y="88" font-size="10">Quá hạn</text><text x="400" y="116" font-size="20" font-weight="700">0</text>
+    <rect x="24" y="156" width="532" height="92" fill="#FFFFFF" stroke="#9CA3AF"/><text x="40" y="188" font-size="13" font-weight="700">Cơ sở dữ liệu</text><text x="40" y="210" font-size="11" fill="#4B5563">PD0001 · BS0201 · Nhận trước 17:30 26/12/2026</text><rect x="444" y="186" width="94" height="30" fill="#FFFFFF" stroke="#374151"/><text x="466" y="205" font-size="11">Hủy phiếu</text>
+    <rect x="24" y="268" width="532" height="92" fill="#FFFFFF" stroke="#9CA3AF"/><text x="40" y="300" font-size="13" font-weight="700">Kiến trúc và thiết kế phần mềm</text><text x="40" y="322" font-size="11" fill="#4B5563">PM0004 · Hạn trả 08/02/2027</text><rect x="444" y="298" width="94" height="30" fill="#FFFFFF" stroke="#374151"/><text x="470" y="317" font-size="11">Gia hạn</text>
+    <rect x="24" y="382" width="532" height="110" fill="#FFFFFF" stroke="#9CA3AF"/><rect x="24" y="382" width="532" height="32" fill="#E5E7EB"/><text x="40" y="402" font-size="11" font-weight="700">Lịch sử của tôi</text><text x="40" y="446" font-size="11">25/12/2026 17:30 · Đặt mượn · BS0201 · PD0001</text>
+  </g>
+
+  <g transform="translate(650,1040)">
+    <rect width="580" height="520" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <text x="24" y="42" font-size="17" font-weight="700">Sách và bản sách</text>
+    <rect x="434" y="22" width="122" height="32" fill="#1F2937"/><text x="454" y="42" font-size="11" font-weight="700" fill="#FFFFFF">Thêm đầu sách</text>
+    <rect x="24" y="72" width="532" height="200" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.5"/>
+    <text x="40" y="102" font-size="13" font-weight="700">T02 · Cơ sở dữ liệu</text>
+    <rect x="40" y="122" width="500" height="32" fill="#E5E7EB"/><text x="54" y="142" font-size="11" font-weight="700">MÃ BẢN · VỊ TRÍ · CHẾ ĐỘ · TRẠNG THÁI</text>
+    <text x="54" y="182" font-size="11">BS0201 · GT-A01 · Cho mượn về · Đang giữ chỗ</text>
+    <text x="54" y="218" font-size="11">BS0202 · GT-A01 · Cho mượn về · Sẵn sàng</text>
+    <rect x="24" y="294" width="532" height="200" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <text x="40" y="324" font-size="17" font-weight="700">Độc giả</text>
+    <rect x="40" y="344" width="500" height="32" fill="#E5E7EB"/><text x="54" y="364" font-size="11" font-weight="700">ĐỘC GIẢ · NHÓM · THẺ · HẾT HẠN</text>
+    <text x="54" y="404" font-size="11">Nguyễn Văn An (SV001) · Sinh viên · Hoạt động · 25/12/2027</text>
+    <text x="54" y="440" font-size="11">Trần Thị Bình (SV002) · Sinh viên · Bị khóa · 25/12/2027</text>
+  </g>
+
+  <g transform="translate(1260,1040)">
+    <rect width="580" height="520" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <text x="24" y="42" font-size="17" font-weight="700">Lịch sử và đối soát</text>
+    <rect x="24" y="64" width="532" height="44" fill="#F9FAFB" stroke="#6B7280" stroke-dasharray="4 3"/><text x="40" y="90" font-size="12" font-weight="700">Số liệu khớp ở mọi đầu sách</text>
+    <rect x="24" y="124" width="532" height="170" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <rect x="24" y="124" width="532" height="32" fill="#E5E7EB"/><text x="40" y="144" font-size="11" font-weight="700">ĐẦU SÁCH · SẴN · GIỮ · MƯỢN · TỔNG · ĐỐI SOÁT</text>
+    <text x="40" y="184" font-size="11">Kiến trúc và thiết kế phần mềm · 1 · 0 · 0 · 2 · Khớp</text>
+    <text x="40" y="220" font-size="11">Cơ sở dữ liệu · 3 · 1 · 0 · 4 · Khớp</text>
+    <rect x="24" y="314" width="532" height="180" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <text x="40" y="346" font-size="14" font-weight="700">Lịch sử giao dịch</text>
+    <text x="40" y="388" font-size="11">25/12/2026 17:30 · Đặt mượn · SV001 · BS0201 · PD0001</text>
+  </g>
+
+  <g transform="translate(1870,1040)">
+    <rect width="570" height="520" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+    <text x="24" y="42" font-size="17" font-weight="700">Quy định mượn trả</text>
+    <rect x="24" y="64" width="522" height="44" fill="#F9FAFB" stroke="#9CA3AF"/><text x="40" y="90" font-size="12" font-weight="700">Chặn mượn khi còn sách quá hạn</text>
+    <rect x="24" y="124" width="252" height="164" fill="#FFFFFF" stroke="#9CA3AF"/><text x="40" y="152" font-size="13" font-weight="700">Sinh viên · Giáo trình</text><text x="40" y="182" font-size="11">10 cuốn · 60 ngày · 1 lần gia hạn</text><rect x="40" y="236" width="220" height="32" fill="#1F2937"/><text x="90" y="256" font-size="11" fill="#FFFFFF">Lưu phiên bản mới</text>
+    <rect x="294" y="124" width="252" height="164" fill="#FFFFFF" stroke="#9CA3AF"/><text x="310" y="152" font-size="13" font-weight="700">Giảng viên · Tham khảo</text><text x="310" y="182" font-size="11">5 cuốn · 30 ngày · 1 lần gia hạn</text><rect x="310" y="236" width="220" height="32" fill="#1F2937"/><text x="360" y="256" font-size="11" fill="#FFFFFF">Lưu phiên bản mới</text>
+    <rect x="24" y="310" width="522" height="184" fill="#FFFFFF" stroke="#9CA3AF"/>
+    <text x="40" y="342" font-size="17" font-weight="700">Tài khoản và phân quyền</text>
+    <rect x="40" y="362" width="490" height="32" fill="#E5E7EB"/><text x="54" y="382" font-size="11" font-weight="700">TÀI KHOẢN · VAI TRÒ · TRẠNG THÁI</text>
+    <text x="54" y="422" font-size="11">thuthu01 · Nhân viên · Hoạt động</text>
+    <text x="54" y="458" font-size="11">quantri01 · Quản trị · Hoạt động</text>
+  </g>
+</svg>

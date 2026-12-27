@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Khung dây giao diện - Hệ thống quản lý thư viện đại học (Nhóm 8)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: #E5E7EB;
+      color: #111827;
+      padding: 40px;
+      line-height: 1.4;
+      font-size: 13px;
+    }
+    .canvas {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 48px;
+    }
+    .screen {
+      width: 1440px;
+      min-height: 900px;
+      background: #F4F5F7;
+      border: 1.5px solid #1F2937;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .screen.tall { min-height: 960px; }
+    .screen.mobile {
+      width: 390px;
+      min-height: 844px;
+      height: 844px;
+    }
+    .mono { font-family: "Consolas", "Courier New", monospace; }
+    .muted { color: #6B7280; }
+    .sec-txt { color: #4B5563; }
+    .bold { font-weight: 700; }
+    .semi { font-weight: 600; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
+    .grow { flex: 1; min-width: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+
+    /* Topbar (Public & Reader) */
+    .topbar {
+      height: 64px;
+      background: #1F2937;
+      color: #F9FAFB;
+      border-bottom: 1.5px solid #111827;
+      display: flex;
+      align-items: center;
+      flex: none;
+    }
+    .topbar-inner {
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 36px;
+      height: 36px;
+      background: #374151;
+      border: 1px solid #9CA3AF;
+      border-radius: 4px;
+      position: relative;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-box svg { width: 100%; height: 100%; display: block; }
+    .brand-title { font-size: 16px; font-weight: 700; color: #FFFFFF; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: #D1D5DB; margin-top: 2px; }
+    .topnav { display: flex; align-items: center; gap: 6px; }
+    .topnav-item {
+      padding: 8px 14px;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #D1D5DB;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid transparent;
+    }
+    .topnav-item.active {
+      background: #374151;
+      color: #FFFFFF;
+      border-color: #9CA3AF;
+    }
+    .topbar-btn {
+      height: 38px;
+      padding: 0 16px;
+      background: #FFFFFF;
+      color: #111827;
+      border: 1px solid #FFFFFF;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .user-chip { display: flex; align-items: center; gap: 10px; }
+    .avatar-dark {
+      width: 32px;
+      height: 32px;
+      border-radius: 3px;
+      background: #374151;
+      border: 1px solid #9CA3AF;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .avatar-light {
+      width: 36px;
+      height: 36px;
+      border-radius: 3px;
+      background: #E5E7EB;
+      border: 1px solid #4B5563;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .avatar-sm { width: 30px; height: 30px; font-size: 11px; }
+
+    /* Public Content & Footer */
+    .pub-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .pub-footer {
+      height: 54px;
+      background: #FFFFFF;
+      border-top: 1px solid #9CA3AF;
+      display: flex;
+      align-items: center;
+      flex: none;
+    }
+    .pub-footer-inner {
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #4B5563;
+    }
+
+    /* Staff Shell (Left Sidebar 262px) */
+    .staff-shell { display: flex; flex: 1; min-height: 900px; }
+    .screen.tall .staff-shell { min-height: 960px; }
+    .sidebar {
+      width: 262px;
+      flex: none;
+      background: #1F2937;
+      color: #F3F4F6;
+      border-right: 1.5px solid #111827;
+      display: flex;
+      flex-direction: column;
+    }
+    .side-brand {
+      padding: 20px;
+      border-bottom: 1px solid #374151;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .side-nav {
+      flex: 1;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .side-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #9CA3AF;
+      padding: 0 10px 4px;
+    }
+    .side-item {
+      padding: 9px 12px;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #D1D5DB;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid transparent;
+    }
+    .side-item.active {
+      background: #374151;
+      color: #FFFFFF;
+      font-weight: 700;
+      border-color: #9CA3AF;
+    }
+    .side-user {
+      padding: 14px 16px;
+      border-top: 1px solid #374151;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .staff-main {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 36px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background: #F4F5F7;
+    }
+
+    /* Headings */
+    .page-head {
+      border-bottom: 1.5px solid #9CA3AF;
+      padding-bottom: 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .page-head h1 { font-size: 26px; font-weight: 700; color: #111827; line-height: 1.15; }
+    .page-head p { font-size: 13px; color: #4B5563; margin-top: 5px; max-width: 720px; }
+    .breadcrumb { font-size: 12px; color: #6B7280; margin-bottom: 6px; }
+    .sec-head {
+      border-bottom: 1.5px solid #9CA3AF;
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sec-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-chip {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border: 1px solid #9CA3AF;
+      background: #E5E7EB;
+      color: #111827;
+      border-radius: 2px;
+    }
+
+    /* Surfaces & Controls */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #9CA3AF;
+      border-radius: 4px;
+      padding: 18px;
+    }
+    .card-dashed {
+      background: #F9FAFB;
+      border: 1.5px dashed #6B7280;
+      border-radius: 4px;
+      padding: 16px;
+    }
+    .hero {
+      background: #E5E7EB;
+      border: 1.5px solid #374151;
+      border-radius: 4px;
+      padding: 24px 28px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .hero-bg-x {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .hero-content { position: relative; display: flex; flex-direction: column; gap: 15px; }
+    .hero-kpi {
+      background: #FFFFFF;
+      border: 1.5px solid #4B5563;
+      border-radius: 3px;
+      padding: 10px 18px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    .kpi-num { font-size: 26px; font-weight: 700; color: #111827; line-height: 1; }
+    .kpi-lbl { font-size: 11.5px; color: #4B5563; margin-top: 3px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border: 1.5px solid #374151;
+      background: #FFFFFF;
+      color: #111827;
+      border-radius: 3px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-pri { background: #1F2937; border-color: #1F2937; color: #FFFFFF; }
+    .btn-muted { background: #E5E7EB; border-color: #9CA3AF; color: #6B7280; }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 11.5px; }
+    .input {
+      height: 38px;
+      border: 1.5px solid #4B5563;
+      background: #FFFFFF;
+      border-radius: 3px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #6B7280;
+    }
+    .input.filled { color: #111827; font-weight: 600; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border: 1px solid #4B5563;
+      background: #F3F4F6;
+      color: #111827;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill.solid { background: #1F2937; border-color: #1F2937; color: #FFFFFF; }
+    .pill.dashed { background: #FFFFFF; border-style: dashed; color: #374151; }
+    .code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border: 1px solid #9CA3AF;
+      background: #E5E7EB;
+      color: #111827;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+    .stat {
+      background: #FFFFFF;
+      border: 1px solid #9CA3AF;
+      border-radius: 4px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stat.warn { background: #E5E7EB; border: 1.5px solid #1F2937; }
+    .stat-top {
+      border-bottom: 1px solid #D1D5DB;
+      padding-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #4B5563;
+    }
+    .stat-val { font-size: 26px; font-weight: 700; color: #111827; line-height: 1; }
+    .media {
+      background: #E5E7EB;
+      border: 1.5px solid #4B5563;
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+      flex: none;
+    }
+    .media svg { width: 100%; height: 100%; display: block; }
+    .track { height: 7px; background: #E5E7EB; border: 1px solid #9CA3AF; border-radius: 2px; overflow: hidden; display: flex; }
+    .fill-dark { background: #1F2937; height: 100%; }
+    .fill-mid { background: #6B7280; height: 100%; }
+    .fill-light { background: #9CA3AF; height: 100%; }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1.5px solid #9CA3AF;
+    }
+    .tab {
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4B5563;
+      border-bottom: 2.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: -1.5px;
+    }
+    .tab.active {
+      background: #FFFFFF;
+      color: #111827;
+      border-bottom-color: #1F2937;
+    }
+    .toggle-grp {
+      display: inline-flex;
+      border: 1px solid #4B5563;
+      background: #E5E7EB;
+      padding: 2px;
+      border-radius: 3px;
+      gap: 2px;
+    }
+    .toggle-grp span {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #374151;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+    .toggle-grp span.on { background: #1F2937; color: #FFFFFF; }
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #E5E7EB;
+      border: 1px solid #4B5563;
+      padding: 3px;
+      border-radius: 3px;
+    }
+    .seg-3 span {
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      border-radius: 2px;
+    }
+    .seg-3 span.on {
+      background: #FFFFFF;
+      color: #111827;
+      border: 1.5px solid #1F2937;
+    }
+    .switch-on {
+      width: 42px;
+      height: 24px;
+      background: #1F2937;
+      border-radius: 999px;
+      position: relative;
+      flex: none;
+    }
+    .switch-on span {
+      width: 16px;
+      height: 16px;
+      background: #FFFFFF;
+      border-radius: 999px;
+      position: absolute;
+      right: 4px;
+      top: 4px;
+    }
+    table.tbl {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border: 1px solid #9CA3AF;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+    table.tbl th {
+      background: #E5E7EB;
+      border-bottom: 1.5px solid #4B5563;
+      text-align: left;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1F2937;
+      white-space: nowrap;
+    }
+    table.tbl td {
+      border-bottom: 1px solid #D1D5DB;
+      padding: 10px 12px;
+      vertical-align: middle;
+      color: #111827;
+    }
+    table.tbl tr:last-child td { border-bottom: none; }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #D1D5DB;
+      font-size: 13px;
+    }
+    .kv-row:last-child { border-bottom: none; }
+    .field-lbl { font-size: 11.5px; font-weight: 700; color: #374151; margin-bottom: 5px; }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      background: #1F2937;
+      color: #FFFFFF;
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .banner {
+      border: 1.5px solid #374151;
+      background: #E5E7EB;
+      border-radius: 3px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .banner-light {
+      border: 1px solid #9CA3AF;
+      background: #F9FAFB;
+      border-radius: 3px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #374151;
+    }
+    .ico { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .wf-tag {
+      display: inline-block;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: #4B5563;
+      border: 1px solid #9CA3AF;
+      background: #F9FAFB;
+      padding: 1px 6px;
+      border-radius: 2px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .login-wrap { display: grid; grid-template-columns: 1.1fr 1fr; flex: 1; min-height: 900px; }
+    .login-left {
+      background: #1F2937;
+      color: #F9FAFB;
+      padding: 40px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1.5px solid #111827;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-right {
+      background: #F4F5F7;
+      padding: 40px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+    .mob-header {
+      height: 56px;
+      background: #1F2937;
+      color: #FFFFFF;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: none;
+    }
+    .mob-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+
+    <!-- WF-01: Tra cứu tài liệu (Desktop) - Hình 3.11 -->
+    <section class="screen" data-wf="wf_01_tra_cuu_desktop">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="logo-box"><svg viewBox="0 0 36 36"><line x1="0" y1="0" x2="36" y2="36" stroke="#9CA3AF" stroke-width="1"/><line x1="36" y1="0" x2="0" y2="36" stroke="#9CA3AF" stroke-width="1"/></svg></div>
+            <div>
+              <div class="brand-title">Thư viện Đại học</div>
+              <div class="brand-sub">Tra cứu và lưu hành</div>
+            </div>
+          </div>
+          <nav class="topnav">
+            <div class="topnav-item active">Tra cứu</div>
+            <div class="topnav-item">Quy định mượn trả</div>
+          </nav>
+          <div class="topbar-btn">Đăng nhập</div>
+        </div>
+      </header>
+
+      <main class="pub-main">
+        <div class="hero">
+          <svg class="hero-bg-x" viewBox="0 0 1196 220" preserveAspectRatio="none">
+            <line x1="0" y1="0" x2="1196" y2="220" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="6 6" opacity="0.55"/>
+            <line x1="1196" y1="0" x2="0" y2="220" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="6 6" opacity="0.55"/>
+          </svg>
+          <div class="hero-content">
+            <div class="between" style="align-items:flex-end;">
+              <div>
+                <h1 style="font-size:32px;font-weight:700;color:#111827;">Danh mục tài liệu thư viện</h1>
+                <p style="font-size:13.5px;color:#374151;margin-top:6px;">Tra cứu theo tên sách, tác giả, ISBN hoặc mã đầu sách. Hỗ trợ tìm có dấu và không dấu.</p>
+              </div>
+              <div class="hero-kpi">
+                <div><div class="kpi-num">13</div><div class="kpi-lbl">đầu sách</div></div>
+                <div style="width:1px;height:36px;background:#D1D5DB;"></div>
+                <div><div class="kpi-num">15</div><div class="kpi-lbl">bản sẵn sàng</div></div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="input grow" style="height:44px;font-size:13.5px;">Tên sách, tác giả, ISBN... (nhấn /)</div>
+              <div class="btn btn-pri" style="height:44px;padding:0 24px;">Tìm</div>
+            </div>
+            <div class="between">
+              <div class="row" style="gap:6px;">
+                <span class="pill solid" style="padding:5px 12px;">Tất cả</span>
+                <span class="pill" style="padding:5px 12px;background:#FFFFFF;">Giáo trình</span>
+                <span class="pill" style="padding:5px 12px;background:#FFFFFF;">Tham khảo</span>
+              </div>
+              <div class="row" style="gap:7px;background:#FFFFFF;border:1px solid #4B5563;padding:5px 12px;border-radius:2px;font-size:12px;font-weight:600;">
+                <span style="width:13px;height:13px;border:1.5px solid #111827;display:inline-block;"></span>
+                Chỉ hiện còn bản
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="between" style="border-bottom:1.5px solid #9CA3AF;padding-bottom:10px;">
+          <div class="semi" style="font-size:13.5px;">Danh mục hiện hành · <span class="mono">13</span> đầu sách</div>
+          <div class="row">
+            <div class="input" style="height:32px;width:150px;color:#111827;font-size:12px;">Mặc định</div>
+            <div class="toggle-grp"><span class="on">Dạng kệ bìa</span><span>Dạng mục lục</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card row" style="align-items:stretch;gap:16px;padding:16px;">
+            <div class="media" style="width:104px;height:152px;"><svg viewBox="0 0 104 152"><line x1="0" y1="0" x2="104" y2="152" stroke="#6B7280"/><line x1="104" y1="0" x2="0" y2="152" stroke="#6B7280"/></svg></div>
+            <div class="col grow" style="gap:6px;">
+              <div class="between" style="border-bottom:1px solid #E5E7EB;padding-bottom:4px;"><span class="mono bold" style="font-size:11px;">T01</span><span class="sec-txt" style="font-size:11.5px;">Giáo trình</span></div>
+              <div class="bold" style="font-size:16px;">Kiến trúc và thiết kế phần mềm</div>
+              <div class="sec-txt" style="font-size:12px;">Nguyễn Văn Hùng, Trần Thu Hà</div>
+              <div class="muted mono" style="font-size:11px;">ISBN 978-604-1001 · 2019</div>
+              <div class="sec-txt" style="font-size:11.5px;">Tầng 2, phòng giáo trình · GT-A01</div>
+              <div style="margin-top:auto;">
+                <div class="between" style="font-size:11.5px;margin-bottom:4px;"><span class="bold">Còn bản mượn</span><span class="mono"><b>1</b> / 1 bản</span></div>
+                <div class="track"><div class="fill-dark" style="width:100%;"></div></div>
+                <div class="row" style="margin-top:8px;"><span class="btn btn-sm">Chi tiết</span><span class="btn btn-pri btn-sm grow">Đặt mượn</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card row" style="align-items:stretch;gap:16px;padding:16px;">
+            <div class="media" style="width:104px;height:152px;"><svg viewBox="0 0 104 152"><line x1="0" y1="0" x2="104" y2="152" stroke="#6B7280"/><line x1="104" y1="0" x2="0" y2="152" stroke="#6B7280"/></svg></div>
+            <div class="col grow" style="gap:6px;">
+              <div class="between" style="border-bottom:1px solid #E5E7EB;padding-bottom:4px;"><span class="mono bold" style="font-size:11px;">T02</span><span class="sec-txt" style="font-size:11.5px;">Giáo trình</span></div>
+              <div class="bold" style="font-size:16px;">Cơ sở dữ liệu</div>
+              <div class="sec-txt" style="font-size:12px;">Phạm Minh Tuấn</div>
+              <div class="muted mono" style="font-size:11px;">ISBN 978-604-1038 · 2020</div>
+              <div class="sec-txt" style="font-size:11.5px;">Tầng 2, phòng giáo trình · GT-A01</div>
+              <div style="margin-top:auto;">
+                <div class="between" style="font-size:11.5px;margin-bottom:4px;"><span class="bold">Còn bản mượn</span><span class="mono"><b>3</b> / 4 bản</span></div>
+                <div class="track"><div class="fill-dark" style="width:75%;"></div></div>
+                <div class="row" style="margin-top:8px;"><span class="btn btn-sm">Chi tiết</span><span class="btn btn-pri btn-sm grow">Đặt mượn</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card row" style="align-items:stretch;gap:16px;padding:16px;">
+            <div class="media" style="width:104px;height:152px;"><svg viewBox="0 0 104 152"><line x1="0" y1="0" x2="104" y2="152" stroke="#6B7280"/><line x1="104" y1="0" x2="0" y2="152" stroke="#6B7280"/></svg></div>
+            <div class="col grow" style="gap:6px;">
+              <div class="between" style="border-bottom:1px solid #E5E7EB;padding-bottom:4px;"><span class="mono bold" style="font-size:11px;">T03</span><span class="sec-txt" style="font-size:11.5px;">Giáo trình</span></div>
+              <div class="bold" style="font-size:16px;">Lập trình hướng đối tượng với Java</div>
+              <div class="sec-txt" style="font-size:12px;">Lê Quang Vinh</div>
+              <div class="muted mono" style="font-size:11px;">ISBN 978-604-1075 · 2021</div>
+              <div class="sec-txt" style="font-size:11.5px;">Tầng 2, phòng giáo trình · GT-A01</div>
+              <div style="margin-top:auto;">
+                <div class="between" style="font-size:11.5px;margin-bottom:4px;"><span class="bold">Còn bản mượn</span><span class="mono"><b>2</b> / 3 bản</span></div>
+                <div class="track"><div class="fill-dark" style="width:66%;"></div></div>
+                <div class="row" style="margin-top:8px;"><span class="btn btn-sm">Chi tiết</span><span class="btn btn-pri btn-sm grow">Đặt mượn</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card row" style="align-items:stretch;gap:16px;padding:16px;">
+            <div class="media" style="width:104px;height:152px;"><svg viewBox="0 0 104 152"><line x1="0" y1="0" x2="104" y2="152" stroke="#6B7280"/><line x1="104" y1="0" x2="0" y2="152" stroke="#6B7280"/></svg></div>
+            <div class="col grow" style="gap:6px;">
+              <div class="between" style="border-bottom:1px solid #E5E7EB;padding-bottom:4px;"><span class="mono bold" style="font-size:11px;">T04</span><span class="sec-txt" style="font-size:11.5px;">Giáo trình</span></div>
+              <div class="bold" style="font-size:16px;">Mạng máy tính</div>
+              <div class="sec-txt" style="font-size:12px;">Đặng Thị Lan</div>
+              <div class="muted mono" style="font-size:11px;">ISBN 978-604-1112 · 2022</div>
+              <div class="sec-txt" style="font-size:11.5px;">Tầng 2, phòng giáo trình · GT-A02</div>
+              <div style="margin-top:auto;">
+                <div class="between" style="font-size:11.5px;margin-bottom:4px;"><span class="muted bold">Đã hết bản</span><span class="mono"><b>0</b> / 2 bản</span></div>
+                <div class="track"></div>
+                <div class="row" style="margin-top:8px;"><span class="btn btn-sm">Chi tiết</span><span class="btn btn-muted btn-sm grow">Tạm hết bản</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="pub-footer">
+        <div class="pub-footer-inner">
+          <div><b style="color:#111827;">Thư viện Đại học</b> | Phòng phục vụ bạn đọc: Thứ 2 - Thứ 7, 07:30 - 20:30</div>
+          <div>Quầy mượn trả tầng 2 và tầng 3 · <u>Quy định mượn trả</u></div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- WF-02: Đăng nhập - Hình 3.12 -->
+    <section class="screen" data-wf="wf_02_dang_nhap">
+      <div class="login-wrap">
+        <div class="login-left">
+          <svg class="hero-bg-x" viewBox="0 0 755 900" preserveAspectRatio="none">
+            <line x1="0" y1="0" x2="755" y2="900" stroke="#4B5563" stroke-width="1" stroke-dasharray="8 8" opacity="0.45"/>
+            <line x1="755" y1="0" x2="0" y2="900" stroke="#4B5563" stroke-width="1" stroke-dasharray="8 8" opacity="0.45"/>
+          </svg>
+          <div class="brand" style="position:relative;border-bottom:1px solid #374151;padding-bottom:20px;">
+            <div class="logo-box" style="width:42px;height:42px;"><svg viewBox="0 0 42 42"><line x1="0" y1="0" x2="42" y2="42" stroke="#9CA3AF"/><line x1="42" y1="0" x2="0" y2="42" stroke="#9CA3AF"/></svg></div>
+            <div>
+              <div class="brand-title" style="font-size:20px;">Thư viện Đại học</div>
+              <div class="brand-sub">Tra cứu và lưu hành</div>
+            </div>
+          </div>
+
+          <div style="position:relative;max-width:540px;">
+            <h1 style="font-size:40px;line-height:1.12;color:#FFFFFF;font-weight:700;">Tra cứu, đặt mượn và quản lý kho sách trong một nơi.</h1>
+            <div style="margin-top:32px;border:1px solid #6B7280;background:#111827;border-radius:3px;">
+              <div class="row" style="padding:14px 18px;border-bottom:1px solid #374151;align-items:flex-start;gap:14px;">
+                <div style="width:30px;height:30px;border:1px solid #9CA3AF;background:#374151;border-radius:2px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">01</div>
+                <div><div style="font-size:12px;color:#D1D5DB;font-weight:700;">Tra cứu</div><div style="font-size:13px;color:#F9FAFB;margin-top:2px;">Tìm có dấu hoặc không dấu, hiển thị vị trí giá và số bản sẵn sàng.</div></div>
+              </div>
+              <div class="row" style="padding:14px 18px;border-bottom:1px solid #374151;align-items:flex-start;gap:14px;">
+                <div style="width:30px;height:30px;border:1px solid #9CA3AF;background:#374151;border-radius:2px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">02</div>
+                <div><div style="font-size:12px;color:#D1D5DB;font-weight:700;">Đặt giữ</div><div style="font-size:13px;color:#F9FAFB;margin-top:2px;">Đặt mượn trực tuyến và giữ sách 24 giờ tại quầy mượn trả.</div></div>
+              </div>
+              <div class="row" style="padding:14px 18px;align-items:flex-start;gap:14px;">
+                <div style="width:30px;height:30px;border:1px solid #9CA3AF;background:#374151;border-radius:2px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">03</div>
+                <div><div style="font-size:12px;color:#D1D5DB;font-weight:700;">Theo dõi</div><div style="font-size:13px;color:#F9FAFB;margin-top:2px;">Kiểm tra hạn trả, gia hạn trực tuyến và lịch sử mượn trả rõ ràng.</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="between" style="position:relative;border-top:1px solid #374151;padding-top:16px;font-size:11px;color:#D1D5DB;">
+            <span class="mono">THƯ VIỆN TRUNG TÂM · CỔNG TRA CỨU VÀ LƯU HÀNH</span>
+            <span style="width:8px;height:8px;background:#9CA3AF;display:inline-block;"></span>
+          </div>
+        </div>
+
+        <div class="login-right">
+          <div style="font-size:13px;font-weight:600;color:#4B5563;">&lt; Về trang tra cứu</div>
+          <div class="card" style="padding:28px;border:1.5px solid #374151;">
+            <div style="border-bottom:1px solid #D1D5DB;padding-bottom:14px;">
+              <h2 style="font-size:28px;font-weight:700;">Đăng nhập</h2>
+              <p class="sec-txt" style="margin-top:6px;font-size:13px;">Sử dụng tài khoản thư viện đã được cấp.</p>
+            </div>
+            <div class="col" style="margin-top:18px;gap:14px;">
+              <div>
+                <div class="field-lbl">Tên đăng nhập</div>
+                <div class="input" style="height:42px;">Nhập tên đăng nhập</div>
+              </div>
+              <div>
+                <div class="field-lbl">Mật khẩu</div>
+                <div class="input between" style="height:42px;"><span>Nhập mật khẩu</span><span class="mono" style="font-size:11px;color:#4B5563;">[Hiện]</span></div>
+              </div>
+              <div class="btn btn-pri" style="height:44px;font-size:14px;width:100%;">Đăng nhập</div>
+            </div>
+          </div>
+
+          <div class="card-dashed">
+            <div class="between" style="margin-bottom:10px;">
+              <span class="bold" style="font-size:12px;">Tài khoản dùng thử (bấm để đăng nhập)</span>
+              <span class="muted" style="font-size:11px;">Mật khẩu chung: <span class="code">matkhau123</span></span>
+            </div>
+            <div class="muted bold" style="font-size:11px;margin-bottom:6px;">Độc giả</div>
+            <div class="grid-2" style="gap:8px;margin-bottom:10px;">
+              <div class="card" style="padding:8px 10px;"><div class="mono bold" style="font-size:11.5px;">sv001</div><div class="muted" style="font-size:11px;">Đang giữ 1 phiếu đặt</div></div>
+              <div class="card" style="padding:8px 10px;"><div class="mono bold" style="font-size:11.5px;">sv002</div><div class="muted" style="font-size:11px;">Thẻ bị khóa</div></div>
+              <div class="card" style="padding:8px 10px;"><div class="mono bold" style="font-size:11.5px;">sv003</div><div class="muted" style="font-size:11px;">Có sách quá hạn</div></div>
+              <div class="card" style="padding:8px 10px;"><div class="mono bold" style="font-size:11.5px;">sv004</div><div class="muted" style="font-size:11px;">Đủ 5 sách tham khảo</div></div>
+              <div class="card" style="padding:8px 10px;"><div class="mono bold" style="font-size:11.5px;">sv005</div><div class="muted" style="font-size:11px;">Chưa mượn sách</div></div>
+              <div class="card" style="padding:8px 10px;"><div class="mono bold" style="font-size:11.5px;">gv001</div><div class="muted" style="font-size:11px;">Tài khoản giảng viên</div></div>
+            </div>
+            <div class="muted bold" style="font-size:11px;margin-bottom:6px;">Nhân sự thư viện</div>
+            <div class="grid-3" style="gap:8px;">
+              <div class="card" style="padding:8px 10px;"><div class="mono bold" style="font-size:11.5px;">thuthu01</div><div class="muted" style="font-size:11px;">Nhân viên</div></div>
+              <div class="card" style="padding:8px 10px;"><div class="mono bold" style="font-size:11.5px;">quanly01</div><div class="muted" style="font-size:11px;">Quản lý</div></div>
+              <div class="card" style="padding:8px 10px;"><div class="mono bold" style="font-size:11.5px;">quantri01</div><div class="muted" style="font-size:11px;">Quản trị</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WF-03: Quy định mượn trả công khai - Hình 3.13 -->
+    <section class="screen" data-wf="wf_03_quy_dinh_cong_khai">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="logo-box"><svg viewBox="0 0 36 36"><line x1="0" y1="0" x2="36" y2="36" stroke="#9CA3AF"/><line x1="36" y1="0" x2="0" y2="36" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Tra cứu và lưu hành</div></div>
+          </div>
+          <nav class="topnav">
+            <div class="topnav-item">Tra cứu</div>
+            <div class="topnav-item active">Quy định mượn trả</div>
+          </nav>
+          <div class="topbar-btn">Đăng nhập</div>
+        </div>
+      </header>
+
+      <main class="pub-main">
+        <div class="page-head">
+          <div>
+            <h1>Quy định mượn trả</h1>
+            <p>Hạn mức sách, thời hạn mượn, số lượt gia hạn và thời gian giữ chỗ áp dụng chung tại thư viện.</p>
+          </div>
+          <div class="btn btn-pri">Tra cứu tài liệu</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card row" style="align-items:flex-start;gap:14px;">
+            <div style="width:40px;height:40px;background:#E5E7EB;border:1px solid #4B5563;border-radius:3px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;">24h</div>
+            <div>
+              <div class="bold" style="font-size:16px;">Giữ chỗ khi đặt trực tuyến</div>
+              <p class="sec-txt" style="margin-top:4px;font-size:12.5px;">Bản sách khả dụng được tạm giữ tại quầy trong 24 giờ kể từ lúc xác nhận. Quá thời hạn trên, phiếu đặt tự động hủy.</p>
+            </div>
+          </div>
+          <div class="card row" style="align-items:flex-start;gap:14px;">
+            <div style="width:40px;height:40px;background:#E5E7EB;border:1px solid #4B5563;border-radius:3px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;">!</div>
+            <div>
+              <div class="bold" style="font-size:16px;">Điều kiện mượn và gia hạn</div>
+              <p class="sec-txt" style="margin-top:4px;font-size:12.5px;">Thẻ thư viện phải đang hoạt động và còn hạn. Độc giả còn sách quá hạn sẽ tạm bị chặn đặt mượn mới cho tới khi hoàn trả.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:4px;">
+          <div class="card" style="padding:22px;">
+            <div class="row" style="border-bottom:1.5px solid #9CA3AF;padding-bottom:12px;margin-bottom:14px;">
+              <div style="width:36px;height:36px;background:#E5E7EB;border:1px solid #374151;border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;">SV</div>
+              <div class="bold" style="font-size:20px;">Sinh viên</div>
+            </div>
+            <table class="tbl">
+              <thead><tr><th>Loại sách</th><th>Tối đa</th><th>Hạn mượn</th><th>Gia hạn</th><th>Giữ chỗ</th></tr></thead>
+              <tbody>
+                <tr><td class="bold">Giáo trình</td><td class="mono">10 cuốn</td><td class="mono">60 ngày</td><td>1 lần (30 ngày)</td><td class="mono">24 giờ</td></tr>
+                <tr><td class="bold">Tham khảo</td><td class="mono">5 cuốn</td><td class="mono">30 ngày</td><td>1 lần (7 ngày)</td><td class="mono">24 giờ</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card" style="padding:22px;">
+            <div class="row" style="border-bottom:1.5px solid #9CA3AF;padding-bottom:12px;margin-bottom:14px;">
+              <div style="width:36px;height:36px;background:#E5E7EB;border:1px solid #374151;border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;">GV</div>
+              <div class="bold" style="font-size:20px;">Giảng viên</div>
+            </div>
+            <table class="tbl">
+              <thead><tr><th>Loại sách</th><th>Tối đa</th><th>Hạn mượn</th><th>Gia hạn</th><th>Giữ chỗ</th></tr></thead>
+              <tbody>
+                <tr><td class="bold">Giáo trình</td><td class="mono">15 cuốn</td><td class="mono">60 ngày</td><td>1 lần (30 ngày)</td><td class="mono">24 giờ</td></tr>
+                <tr><td class="bold">Tham khảo</td><td class="mono">5 cuốn</td><td class="mono">30 ngày</td><td>1 lần (7 ngày)</td><td class="mono">24 giờ</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="banner-light">Lưu ý: Các thông số trên là phiên bản quy định hiện hành (v1), được cấu hình tại mô-đun Quy định mượn trả mà không cần sửa mã nguồn.</div>
+      </main>
+
+      <footer class="pub-footer">
+        <div class="pub-footer-inner">
+          <div><b style="color:#111827;">Thư viện Đại học</b> | Phòng phục vụ bạn đọc: Thứ 2 - Thứ 7, 07:30 - 20:30</div>
+          <div>Quầy mượn trả tầng 2 và tầng 3 · <u>Quy định mượn trả</u></div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- WF-04: Xác nhận đặt mượn - Hình 3.14 -->
+    <section class="screen" data-wf="wf_04_xac_nhan_dat_muon">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="logo-box"><svg viewBox="0 0 36 36"><line x1="0" y1="0" x2="36" y2="36" stroke="#9CA3AF"/><line x1="36" y1="0" x2="0" y2="36" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Tra cứu và lưu hành</div></div>
+          </div>
+          <nav class="topnav">
+            <div class="topnav-item">Tra cứu</div>
+            <div class="topnav-item">Sách của tôi</div>
+            <div class="topnav-item">Quy định mượn trả</div>
+          </nav>
+          <div class="user-chip">
+            <div class="avatar-dark">HH</div>
+            <div style="line-height:1.2;"><div style="font-size:12.5px;font-weight:700;color:#FFFFFF;">Hoàng Thu Hà</div><div style="font-size:11px;color:#D1D5DB;">Độc giả</div></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="pub-main">
+        <div class="page-head">
+          <div>
+            <div class="breadcrumb">Tra cứu / <b>Xác nhận đặt mượn</b></div>
+            <h1>Xác nhận đặt mượn</h1>
+            <p>Kiểm tra thông tin tài liệu, số bản sẵn sàng và quầy nhận trước khi gửi yêu cầu giữ sách.</p>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start;">
+          <div class="card row" style="align-items:flex-start;gap:24px;padding:24px;">
+            <div class="media" style="width:156px;height:228px;"><svg viewBox="0 0 156 228"><line x1="0" y1="0" x2="156" y2="228" stroke="#6B7280"/><line x1="156" y1="0" x2="0" y2="228" stroke="#6B7280"/></svg></div>
+            <div class="grow">
+              <div class="row-wrap">
+                <span class="pill solid">Giáo trình</span>
+                <span class="code">T01</span>
+                <span class="mono muted" style="font-size:11.5px;">ISBN 978-604-1001</span>
+              </div>
+              <h2 style="font-size:23px;font-weight:700;margin-top:10px;">Kiến trúc và thiết kế phần mềm</h2>
+              <div class="sec-txt" style="margin-top:4px;font-size:13.5px;">Nguyễn Văn Hùng, Trần Thu Hà</div>
+
+              <div style="margin-top:16px;border-top:1px solid #9CA3AF;border-bottom:1px solid #9CA3AF;">
+                <div class="kv-row"><span class="muted">Tình trạng</span><span class="bold">1 / 1 bản sẵn sàng</span></div>
+                <div class="kv-row"><span class="muted">Vị trí giá</span><span class="semi">Tầng 2, phòng giáo trình · GT-A01</span></div>
+                <div class="kv-row"><span class="muted">Nơi nhận sách</span><span class="semi">Quầy mượn trả tầng 2</span></div>
+                <div class="kv-row"><span class="muted">Giữ chỗ</span><span class="semi">24 giờ kể từ lúc xác nhận</span></div>
+                <div class="kv-row"><span class="muted">Người đặt</span><span class="semi">Hoàng Thu Hà (SV005)</span></div>
+              </div>
+
+              <div class="row" style="margin-top:18px;">
+                <div class="btn btn-pri" style="height:40px;padding:0 20px;">Xác nhận đặt mượn</div>
+                <div class="btn" style="height:40px;">Quay lại</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:24px;">
+            <div class="sec-title" style="margin-bottom:16px;">Quy trình nhận sách</div>
+            <div class="col" style="gap:14px;">
+              <div class="row" style="align-items:flex-start;border-bottom:1px solid #D1D5DB;padding-bottom:12px;">
+                <span class="step-num">1</span>
+                <div><div class="bold" style="font-size:13.5px;">Xác nhận đặt mượn</div><div class="sec-txt" style="font-size:12.5px;margin-top:2px;">Hệ thống tạm giữ cho bạn 1 bản sách khả dụng.</div></div>
+              </div>
+              <div class="row" style="align-items:flex-start;border-bottom:1px solid #D1D5DB;padding-bottom:12px;">
+                <span class="step-num">2</span>
+                <div><div class="bold" style="font-size:13.5px;">Đến Quầy mượn trả tầng 2</div><div class="sec-txt" style="font-size:12.5px;margin-top:2px;">Trong vòng 24 giờ kể từ lúc xác nhận.</div></div>
+              </div>
+              <div class="row" style="align-items:flex-start;">
+                <span class="step-num">3</span>
+                <div><div class="bold" style="font-size:13.5px;">Nhận sách tại quầy</div><div class="sec-txt" style="font-size:12.5px;margin-top:2px;">Mang thẻ thư viện để nhân viên lập phiếu mượn.</div></div>
+              </div>
+            </div>
+            <div style="margin-top:18px;border-top:1px solid #9CA3AF;padding-top:12px;font-size:12px;color:#4B5563;">
+              <div class="bold" style="color:#111827;">Hỗ trợ tại quầy</div>
+              <div style="margin-top:4px;">Quầy mượn trả tầng 2 và tầng 3. Phục vụ từ Thứ 2 đến Thứ 7, 07:30 - 20:30.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="banner-light">Chú thích luồng kết quả: Sau khi xác nhận thành công hiển thị khung MSG 09 kèm mã phiếu (VD: PD0002). Nếu thẻ bị khóa, quá hạn hoặc hết bản sẽ hiển thị cảnh báo MSG 03, MSG 05 hoặc MSG 07.</div>
+      </main>
+
+      <footer class="pub-footer">
+        <div class="pub-footer-inner">
+          <div><b style="color:#111827;">Thư viện Đại học</b> | Phòng phục vụ bạn đọc: Thứ 2 - Thứ 7, 07:30 - 20:30</div>
+          <div>Quầy mượn trả tầng 2 và tầng 3 · <u>Quy định mượn trả</u></div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- WF-05: Sách của tôi - Hình 3.15 -->
+    <section class="screen" data-wf="wf_05_sach_cua_toi">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="logo-box"><svg viewBox="0 0 36 36"><line x1="0" y1="0" x2="36" y2="36" stroke="#9CA3AF"/><line x1="36" y1="0" x2="0" y2="36" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Tra cứu và lưu hành</div></div>
+          </div>
+          <nav class="topnav">
+            <div class="topnav-item">Tra cứu</div>
+            <div class="topnav-item active">Sách của tôi</div>
+            <div class="topnav-item">Quy định mượn trả</div>
+          </nav>
+          <div class="user-chip">
+            <div class="avatar-dark">VA</div>
+            <div style="line-height:1.2;"><div style="font-size:12.5px;font-weight:700;color:#FFFFFF;">Nguyễn Văn An</div><div style="font-size:11px;color:#D1D5DB;">Độc giả</div></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="pub-main">
+        <div class="page-head">
+          <div>
+            <h1>Sách của tôi</h1>
+            <p>Theo dõi sách đang mượn, phiếu đặt chờ nhận tại quầy và lịch sử giao dịch cá nhân.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="stat"><div class="stat-top"><span>Sách đang mượn</span></div><div class="stat-val">0</div></div>
+          <div class="stat"><div class="stat-top"><span>Phiếu đặt chờ nhận</span></div><div class="stat-val">1</div></div>
+          <div class="stat"><div class="stat-top"><span>Sách quá hạn</span></div><div class="stat-val">0</div></div>
+        </div>
+
+        <div class="tabs" style="margin-top:4px;">
+          <div class="tab active">Đang giữ và đang mượn <span class="count-chip">1</span></div>
+          <div class="tab">Đã trả và lịch sử <span class="count-chip">1</span></div>
+        </div>
+
+        <div class="col" style="gap:12px;">
+          <div class="sec-head"><div class="sec-title">Đang giữ chỗ cho bạn <span class="count-chip">1</span></div></div>
+          <div class="card row" style="max-width:680px;gap:16px;border:1.5px solid #374151;">
+            <div class="media" style="width:52px;height:74px;"><svg viewBox="0 0 52 74"><line x1="0" y1="0" x2="52" y2="74" stroke="#6B7280"/><line x1="52" y1="0" x2="0" y2="74" stroke="#6B7280"/></svg></div>
+            <div class="grow col" style="gap:8px;">
+              <div class="between" style="align-items:flex-start;">
+                <div>
+                  <div class="bold" style="font-size:17px;">Cơ sở dữ liệu</div>
+                  <div class="sec-txt" style="font-size:12px;margin-top:2px;">Phiếu <span class="code">PD0001</span> · Bản <span class="code">BS0201</span></div>
+                </div>
+                <span class="pill solid">Đang giữ chỗ</span>
+              </div>
+              <div class="between">
+                <span class="pill dashed">Nhận trước hạn giữ 24 giờ (còn 20 giờ)</span>
+                <span class="btn btn-sm">Hủy phiếu</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col" style="gap:12px;margin-top:8px;">
+          <div class="sec-head"><div class="sec-title">Sách đang mượn <span class="count-chip">0</span></div></div>
+          <div class="card-dashed" style="text-align:center;padding:34px 20px;">
+            <div class="bold" style="font-size:16px;">Bạn chưa mượn cuốn nào</div>
+            <div class="sec-txt" style="font-size:12.5px;margin-top:4px;">Sách mượn tại quầy sẽ xuất hiện tại đây kèm hạn trả và nút gia hạn trực tuyến.</div>
+            <div class="btn" style="margin-top:12px;">Tra cứu tài liệu</div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="pub-footer">
+        <div class="pub-footer-inner">
+          <div><b style="color:#111827;">Thư viện Đại học</b> | Phòng phục vụ bạn đọc: Thứ 2 - Thứ 7, 07:30 - 20:30</div>
+          <div>Quầy mượn trả tầng 2 và tầng 3 · <u>Quy định mượn trả</u></div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- WF-06: Tổng quan thư viện - Hình 3.16 -->
+    <section class="screen" data-wf="wf_06_tong_quan">
+      <div class="staff-shell">
+        <aside class="sidebar">
+          <div class="side-brand">
+            <div class="logo-box" style="width:38px;height:38px;"><svg viewBox="0 0 38 38"><line x1="0" y1="0" x2="38" y2="38" stroke="#9CA3AF"/><line x1="38" y1="0" x2="0" y2="38" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Quản lý và lưu hành</div></div>
+          </div>
+          <nav class="side-nav">
+            <div>
+              <div class="side-group-label">Chung</div>
+              <div class="side-item active">Tổng quan</div>
+              <div class="side-item">Tra cứu</div>
+            </div>
+            <div>
+              <div class="side-group-label">Lưu hành</div>
+              <div class="side-item">Lập phiếu mượn</div>
+              <div class="side-item">Trả và gia hạn</div>
+            </div>
+            <div>
+              <div class="side-group-label">Danh mục</div>
+              <div class="side-item">Sách và bản sách</div>
+              <div class="side-item">Độc giả</div>
+            </div>
+            <div>
+              <div class="side-group-label">Quản lý</div>
+              <div class="side-item">Lịch sử và đối soát</div>
+            </div>
+          </nav>
+          <div class="side-user">
+            <div class="avatar-dark">VQ</div>
+            <div class="grow"><div style="font-size:12.5px;font-weight:700;">Nhân viên quầy</div><div style="font-size:11px;color:#D1D5DB;">Nhân viên</div></div>
+          </div>
+        </aside>
+
+        <main class="staff-main">
+          <div class="page-head">
+            <div>
+              <h1>Tổng quan thư viện</h1>
+              <p>Xin chào Nhân viên quầy. Số liệu tổng hợp từ trạng thái kho sách và giao dịch lưu hành.</p>
+            </div>
+            <div class="btn">Làm mới</div>
+          </div>
+
+          <div class="grid-6">
+            <div class="stat"><div class="stat-top"><span>Đầu sách</span></div><div class="stat-val">13</div></div>
+            <div class="stat"><div class="stat-top"><span>Tổng bản sách</span></div><div class="stat-val">30</div></div>
+            <div class="stat"><div class="stat-top"><span>Đang mượn</span></div><div class="stat-val">10</div></div>
+            <div class="stat"><div class="stat-top"><span>Đang giữ chỗ</span></div><div class="stat-val">1</div></div>
+            <div class="stat warn"><div class="stat-top"><span>Phiếu quá hạn</span></div><div class="stat-val">3</div></div>
+            <div class="stat"><div class="stat-top"><span>Giao dịch hôm nay</span></div><div class="stat-val">0</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="sec-title" style="margin-bottom:14px;">Tình trạng bản sách</div>
+              <div class="row" style="gap:24px;">
+                <svg width="144" height="144" viewBox="0 0 144 144" style="flex:none;">
+                  <circle cx="72" cy="72" r="52" fill="none" stroke="#E5E7EB" stroke-width="18"/>
+                  <circle cx="72" cy="72" r="52" fill="none" stroke="#1F2937" stroke-width="18" stroke-dasharray="163 164" transform="rotate(-90 72 72)"/>
+                  <circle cx="72" cy="72" r="52" fill="none" stroke="#6B7280" stroke-width="18" stroke-dasharray="109 218" stroke-dashoffset="-163" transform="rotate(-90 72 72)"/>
+                  <circle cx="72" cy="72" r="52" fill="none" stroke="#9CA3AF" stroke-width="18" stroke-dasharray="33 294" stroke-dashoffset="-272" transform="rotate(-90 72 72)"/>
+                  <text x="72" y="70" text-anchor="middle" font-size="24" font-weight="700" fill="#111827">30</text>
+                  <text x="72" y="88" text-anchor="middle" font-size="11" fill="#6B7280">bản sách</text>
+                </svg>
+                <div class="col grow" style="gap:7px;font-size:12.5px;">
+                  <div class="between"><span class="row" style="gap:8px;"><span style="width:10px;height:10px;background:#1F2937;"></span>Sẵn sàng</span><span class="mono bold">15 (50%)</span></div>
+                  <div class="between"><span class="row" style="gap:8px;"><span style="width:10px;height:10px;background:#9CA3AF;"></span>Đang giữ chỗ</span><span class="mono bold">1 (3%)</span></div>
+                  <div class="between"><span class="row" style="gap:8px;"><span style="width:10px;height:10px;background:#6B7280;"></span>Đang mượn</span><span class="mono bold">10 (33%)</span></div>
+                  <div class="between"><span class="row" style="gap:8px;"><span style="width:10px;height:10px;background:#D1D5DB;border:1px solid #4B5563;"></span>Hư hỏng</span><span class="mono bold">1 (3%)</span></div>
+                  <div class="between"><span class="row" style="gap:8px;"><span style="width:10px;height:10px;background:#FFFFFF;border:1.5px solid #111827;"></span>Mất</span><span class="mono bold">0 (0%)</span></div>
+                  <div class="between"><span class="row" style="gap:8px;"><span style="width:10px;height:10px;background:#374151;"></span>Đọc tại chỗ</span><span class="mono bold">3 (10%)</span></div>
+                </div>
+              </div>
+              <div class="banner" style="margin-top:14px;"><b>Đối soát khớp ở cả 13 đầu sách</b></div>
+            </div>
+
+            <div class="card">
+              <div class="sec-title" style="margin-bottom:14px;">Đầu sách được mượn và đặt nhiều</div>
+              <div class="col" style="gap:12px;">
+                <div><div class="between" style="font-size:12.5px;margin-bottom:4px;"><span>Mạng máy tính</span><span class="mono muted">2/2 bản</span></div><div class="track"><div class="fill-dark" style="width:100%;"></div></div></div>
+                <div><div class="between" style="font-size:12.5px;margin-bottom:4px;"><span>Điện toán đám mây</span><span class="mono muted">2/2 bản</span></div><div class="track"><div class="fill-dark" style="width:100%;"></div></div></div>
+                <div><div class="between" style="font-size:12.5px;margin-bottom:4px;"><span>Cơ sở dữ liệu</span><span class="mono muted">1/4 bản</span></div><div class="track"><div class="fill-mid" style="width:25%;"></div></div></div>
+                <div><div class="between" style="font-size:12.5px;margin-bottom:4px;"><span>Lập trình hướng đối tượng với Java</span><span class="mono muted">1/3 bản</span></div><div class="track"><div class="fill-dark" style="width:33%;"></div></div></div>
+                <div><div class="between" style="font-size:12.5px;margin-bottom:4px;"><span>Phân tích và thiết kế HTTT</span><span class="mono muted">1/2 bản</span></div><div class="track"><div class="fill-dark" style="width:50%;"></div></div></div>
+              </div>
+              <div class="row" style="margin-top:16px;padding-top:10px;border-top:1px solid #D1D5DB;font-size:11.5px;color:#4B5563;">
+                <span class="row" style="gap:6px;"><span style="width:9px;height:9px;background:#1F2937;"></span>Đang mượn</span>
+                <span class="row" style="gap:6px;"><span style="width:9px;height:9px;background:#6B7280;"></span>Đang giữ chỗ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="sec-title" style="margin-bottom:10px;">Phiếu quá hạn</div>
+              <div class="col" style="gap:8px;font-size:12.5px;">
+                <div class="between" style="border-bottom:1px solid #E5E7EB;padding-bottom:8px;"><div><div class="bold">Phân tích và thiết kế HTTT</div><div class="muted mono" style="font-size:11px;">BS0502 · SV002 Trần Thị Bình</div></div><span class="pill solid">Quá hạn 20 ngày</span></div>
+                <div class="between" style="border-bottom:1px solid #E5E7EB;padding-bottom:8px;"><div><div class="bold">Điện toán đám mây</div><div class="muted mono" style="font-size:11px;">BS1002 · SV003 Lê Minh Châu</div></div><span class="pill solid">Quá hạn 15 ngày</span></div>
+                <div class="between"><div><div class="bold">Lập trình hướng đối tượng với Java</div><div class="muted mono" style="font-size:11px;">BS0301 · SV003 Lê Minh Châu</div></div><span class="pill solid">Quá hạn 10 ngày</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="sec-title" style="margin-bottom:10px;">Giao dịch gần nhất</div>
+              <div class="col" style="gap:8px;font-size:12.5px;">
+                <div class="between" style="border-bottom:1px solid #E5E7EB;padding-bottom:8px;"><div><div class="bold">Đặt mượn giữ chỗ</div><div class="muted" style="font-size:11px;">SV001 · BS0201 · PD0001</div></div><span class="mono muted" style="font-size:11px;">4 giờ trước</span></div>
+                <div class="between" style="border-bottom:1px solid #E5E7EB;padding-bottom:8px;"><div><div class="bold">Lập phiếu mượn</div><div class="muted" style="font-size:11px;">SV004 · BS0402 · bởi thuthu01</div></div><span class="mono muted" style="font-size:11px;">3 ngày trước</span></div>
+                <div class="between"><div><div class="bold">Lập phiếu mượn</div><div class="muted" style="font-size:11px;">GV001 · BS0401 · bởi thuthu01</div></div><span class="mono muted" style="font-size:11px;">5 ngày trước</span></div>
+              </div>
+              <div style="margin-top:10px;font-size:12px;font-weight:700;"><u>Xem toàn bộ lịch sử</u></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- WF-07: Lập phiếu mượn tại quầy - Hình 3.17 -->
+    <section class="screen" data-wf="wf_07_lap_phieu_muon">
+      <div class="staff-shell">
+        <aside class="sidebar">
+          <div class="side-brand">
+            <div class="logo-box" style="width:38px;height:38px;"><svg viewBox="0 0 38 38"><line x1="0" y1="0" x2="38" y2="38" stroke="#9CA3AF"/><line x1="38" y1="0" x2="0" y2="38" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Quản lý và lưu hành</div></div>
+          </div>
+          <nav class="side-nav">
+            <div><div class="side-group-label">Chung</div><div class="side-item">Tổng quan</div><div class="side-item">Tra cứu</div></div>
+            <div><div class="side-group-label">Lưu hành</div><div class="side-item active">Lập phiếu mượn</div><div class="side-item">Trả và gia hạn</div></div>
+            <div><div class="side-group-label">Danh mục</div><div class="side-item">Sách và bản sách</div><div class="side-item">Độc giả</div></div>
+            <div><div class="side-group-label">Quản lý</div><div class="side-item">Lịch sử và đối soát</div></div>
+          </nav>
+          <div class="side-user">
+            <div class="avatar-dark">VQ</div>
+            <div class="grow"><div style="font-size:12.5px;font-weight:700;">Nhân viên quầy</div><div style="font-size:11px;color:#D1D5DB;">Nhân viên</div></div>
+          </div>
+        </aside>
+
+        <main class="staff-main">
+          <div class="page-head">
+            <div>
+              <h1>Lập phiếu mượn tại quầy</h1>
+              <p>Nhập mã thẻ độc giả và quét các bản sách cần lập phiếu trong lượt mượn.</p>
+            </div>
+            <div class="btn">Lượt mới</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1.12fr;gap:20px;align-items:start;">
+            <div class="card col" style="gap:16px;padding:22px;">
+              <div class="row"><span class="step-num">1</span><span class="bold" style="font-size:17px;">Độc giả</span></div>
+              <div class="row">
+                <div class="input filled grow mono">SV001</div>
+                <div class="btn btn-pri">Kiểm tra</div>
+              </div>
+              <div style="border:1.5px solid #374151;background:#F3F4F6;border-radius:3px;padding:14px;" class="row">
+                <div class="avatar-light">VA</div>
+                <div class="grow"><div class="bold" style="font-size:16px;">Nguyễn Văn An</div><div class="sec-txt mono" style="font-size:11.5px;">SV001 · Sinh viên</div></div>
+                <div style="text-align:right;"><span class="pill solid">Thẻ hoạt động</span><div class="muted" style="font-size:11px;margin-top:3px;">còn hạn 12 tháng</div></div>
+              </div>
+              <div class="grid-2" style="gap:12px;">
+                <div style="border:1px solid #9CA3AF;background:#F9FAFB;padding:12px;border-radius:3px;">
+                  <div class="between" style="font-size:12.5px;"><b>Giáo trình</b><span class="mono">còn <b>10</b>/10</span></div>
+                  <div class="track" style="margin-top:7px;"><div class="fill-dark" style="width:100%;"></div></div>
+                  <div class="muted" style="font-size:11px;margin-top:4px;">hạn mức khả dụng còn lại</div>
+                </div>
+                <div style="border:1px solid #9CA3AF;background:#F9FAFB;padding:12px;border-radius:3px;">
+                  <div class="between" style="font-size:12.5px;"><b>Tham khảo</b><span class="mono">còn <b>5</b>/5</span></div>
+                  <div class="track" style="margin-top:7px;"><div class="fill-dark" style="width:100%;"></div></div>
+                  <div class="muted" style="font-size:11px;margin-top:4px;">hạn mức khả dụng còn lại</div>
+                </div>
+              </div>
+              <div>
+                <div class="bold" style="font-size:12.5px;margin-bottom:8px;">Phiếu đặt đang giữ chỗ</div>
+                <div class="card row" style="border:1.5px solid #374151;background:#F9FAFB;padding:12px;gap:12px;">
+                  <div class="media" style="width:42px;height:60px;"><svg viewBox="0 0 42 60"><line x1="0" y1="0" x2="42" y2="60" stroke="#6B7280"/><line x1="42" y1="0" x2="0" y2="60" stroke="#6B7280"/></svg></div>
+                  <div class="grow"><div class="bold" style="font-size:13.5px;">Cơ sở dữ liệu</div><div class="sec-txt" style="font-size:11.5px;margin-top:2px;"><span class="code">BS0201</span> · phiếu PD0001</div></div>
+                  <span class="btn btn-muted btn-sm">Đã chọn</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card col" style="gap:16px;padding:22px;">
+              <div class="row"><span class="step-num">2</span><span class="bold" style="font-size:17px;">Bản sách cho lượt mượn</span></div>
+              <div class="row">
+                <div class="input grow">Quét hoặc chọn mã bản sách</div>
+                <div class="btn">Thêm</div>
+              </div>
+              <div class="between" style="border-bottom:1px solid #9CA3AF;padding-bottom:6px;">
+                <span class="bold" style="font-size:13px;">Danh sách chờ lập phiếu</span>
+                <span class="mono muted" style="font-size:12px;">1 bản</span>
+              </div>
+              <div class="card row" style="background:#F9FAFB;padding:12px;gap:12px;">
+                <div class="media" style="width:42px;height:60px;"><svg viewBox="0 0 42 60"><line x1="0" y1="0" x2="42" y2="60" stroke="#6B7280"/><line x1="42" y1="0" x2="0" y2="60" stroke="#6B7280"/></svg></div>
+                <div class="grow">
+                  <div class="bold" style="font-size:13.5px;">Cơ sở dữ liệu</div>
+                  <div class="row-wrap" style="margin-top:4px;font-size:11.5px;">
+                    <span class="code">BS0201</span><span>Giáo trình</span><span class="muted">hạn 60 ngày</span><span class="pill dashed">từ PD0001</span>
+                  </div>
+                </div>
+                <span class="btn btn-sm" style="width:30px;padding:0;">X</span>
+              </div>
+              <div class="btn btn-pri" style="height:42px;font-size:14px;width:100%;">Xác nhận lập phiếu (1 bản)</div>
+              <div class="muted mono" style="text-align:center;font-size:11px;">Mẹo: nhấn Ctrl + Enter để xác nhận nhanh</div>
+              <div class="banner-light" style="font-size:12px;">Ghi chú giao dịch toàn vẹn: Nếu một bản vừa thay đổi trạng thái (MSG 21), toàn bộ lượt lập phiếu sẽ hoàn tác để nhân viên gỡ bản lỗi và xác nhận lại.</div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- WF-08: Trả sách và gia hạn - Hình 3.18 -->
+    <section class="screen tall" data-wf="wf_08_tra_sach_gia_han">
+      <div class="staff-shell">
+        <aside class="sidebar">
+          <div class="side-brand">
+            <div class="logo-box" style="width:38px;height:38px;"><svg viewBox="0 0 38 38"><line x1="0" y1="0" x2="38" y2="38" stroke="#9CA3AF"/><line x1="38" y1="0" x2="0" y2="38" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Quản lý và lưu hành</div></div>
+          </div>
+          <nav class="side-nav">
+            <div><div class="side-group-label">Chung</div><div class="side-item">Tổng quan</div><div class="side-item">Tra cứu</div></div>
+            <div><div class="side-group-label">Lưu hành</div><div class="side-item">Lập phiếu mượn</div><div class="side-item active">Trả và gia hạn</div></div>
+            <div><div class="side-group-label">Danh mục</div><div class="side-item">Sách và bản sách</div><div class="side-item">Độc giả</div></div>
+            <div><div class="side-group-label">Quản lý</div><div class="side-item">Lịch sử và đối soát</div></div>
+          </nav>
+          <div class="side-user">
+            <div class="avatar-dark">VQ</div>
+            <div class="grow"><div style="font-size:12.5px;font-weight:700;">Nhân viên quầy</div><div style="font-size:11px;color:#D1D5DB;">Nhân viên</div></div>
+          </div>
+        </aside>
+
+        <main class="staff-main">
+          <div class="page-head">
+            <div>
+              <h1>Trả sách và gia hạn</h1>
+              <p>Quét mã bản sách và chọn tình trạng thực tế khi tiếp nhận tại quầy. Có thể trả từng cuốn hoặc gom nhiều cuốn vào cùng một lượt.</p>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="stat"><div class="stat-top"><span>Bản đang cho mượn</span></div><div class="stat-val">10</div></div>
+            <div class="stat warn"><div class="stat-top"><span>Phiếu quá hạn</span></div><div class="stat-val">3</div></div>
+            <div class="stat"><div class="stat-top"><span>Đang trong lượt trả</span></div><div class="stat-val">0</div></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start;">
+            <div class="card col" style="gap:14px;">
+              <div class="sec-title">Ghi nhận trả sách</div>
+              <div>
+                <div class="field-lbl">Mã bản sách</div>
+                <div class="row"><div class="input filled grow mono">BS0301</div><div class="btn">Thêm lượt</div></div>
+              </div>
+              <div class="card row" style="background:#E5E7EB;border:1.5px solid #374151;padding:12px;">
+                <div class="media" style="width:42px;height:60px;"><svg viewBox="0 0 42 60"><line x1="0" y1="0" x2="42" y2="60" stroke="#6B7280"/><line x1="42" y1="0" x2="0" y2="60" stroke="#6B7280"/></svg></div>
+                <div class="grow">
+                  <div class="bold" style="font-size:13.5px;">Lập trình hướng đối tượng với Java</div>
+                  <div class="sec-txt" style="font-size:12px;">Lê Minh Châu (<span class="mono">SV003</span>) · phiếu PM0001</div>
+                  <div style="margin-top:4px;"><span class="pill solid">Quá hạn 10 ngày</span></div>
+                </div>
+              </div>
+              <div>
+                <div class="field-lbl">Tình trạng sau khi trả</div>
+                <div class="seg-3"><span class="on">Bình thường</span><span>Hư hỏng</span><span>Mất</span></div>
+              </div>
+              <div class="btn btn-pri" style="height:40px;width:100%;">Ghi nhận trả ngay</div>
+            </div>
+
+            <div class="card col" style="gap:12px;">
+              <div class="sec-head"><div class="sec-title">Lượt trả nhiều cuốn <span class="count-chip">0</span></div></div>
+              <div class="card-dashed" style="font-size:12px;color:#4B5563;">Chưa có bản sách nào trong lượt trả gộp. Nhập mã và bấm "Thêm lượt" để gom nhiều cuốn trả cùng lúc.</div>
+              <div class="bold" style="font-size:12px;">Ưu tiên quá hạn (3)</div>
+              <div class="col" style="gap:6px;font-size:12px;">
+                <div class="between" style="border:1px solid #9CA3AF;background:#F9FAFB;padding:8px 10px;border-radius:3px;"><div><b>Phân tích và thiết kế HTTT</b><div class="mono muted" style="font-size:11px;">BS0502 · SV002</div></div><span class="btn btn-sm">+ Thêm</span></div>
+                <div class="between" style="border:1px solid #9CA3AF;background:#F9FAFB;padding:8px 10px;border-radius:3px;"><div><b>Điện toán đám mây</b><div class="mono muted" style="font-size:11px;">BS1002 · SV003</div></div><span class="btn btn-sm">+ Thêm</span></div>
+                <div class="between" style="border:1px solid #9CA3AF;background:#F9FAFB;padding:8px 10px;border-radius:3px;"><div><b>Lập trình hướng đối tượng với Java</b><div class="mono muted" style="font-size:11px;">BS0301 · SV003</div></div><span class="btn btn-sm">+ Thêm</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="between" style="margin-top:4px;">
+            <div class="row">
+              <div class="bold" style="font-size:18px;">Đang cho mượn</div>
+              <span class="pill solid" style="padding:5px 10px;">Tất cả (10)</span>
+              <span class="pill" style="padding:5px 10px;">Quá hạn (3)</span>
+            </div>
+            <div class="input" style="width:280px;height:36px;">Lọc theo mã, tên sách, độc giả</div>
+          </div>
+
+          <table class="tbl">
+            <thead><tr><th>Tài liệu</th><th>Độc giả</th><th>Hạn trả</th><th>Gia hạn</th><th style="text-align:right;">Thao tác</th></tr></thead>
+            <tbody>
+              <tr style="background:#F3F4F6;"><td><b>Lập trình hướng đối tượng với Java</b><div class="muted mono" style="font-size:11px;">BS0301 · PM0001</div></td><td>Lê Minh Châu (SV003)</td><td><span class="pill solid">Quá hạn</span></td><td><span class="mono muted">0/1</span> <span class="btn btn-muted btn-sm">Gia hạn</span></td><td style="text-align:right;"><span class="btn btn-pri btn-sm">Chọn trả</span></td></tr>
+              <tr style="background:#F3F4F6;"><td><b>Phân tích và thiết kế HTTT</b><div class="muted mono" style="font-size:11px;">BS0502 · PM0009</div></td><td>Trần Thị Bình (SV002)</td><td><span class="pill solid">Quá hạn</span></td><td><span class="mono muted">0/1</span> <span class="btn btn-muted btn-sm">Gia hạn</span></td><td style="text-align:right;"><span class="btn btn-pri btn-sm">Chọn trả</span></td></tr>
+              <tr><td><b>Mạng máy tính</b><div class="muted mono" style="font-size:11px;">BS0401 · PM0002</div></td><td>Đỗ Thanh Hải (GV001)</td><td class="mono">còn 55 ngày</td><td><span class="mono muted">0/1</span> <span class="btn btn-sm">Gia hạn</span></td><td style="text-align:right;"><span class="btn btn-pri btn-sm">Chọn trả</span></td></tr>
+              <tr><td><b>Mạng máy tính</b><div class="muted mono" style="font-size:11px;">BS0402 · PM0003</div></td><td>Phạm Quốc Dũng (SV004)</td><td class="mono">còn 57 ngày</td><td><span class="mono muted">0/1</span> <span class="btn btn-sm">Gia hạn</span></td><td style="text-align:right;"><span class="btn btn-pri btn-sm">Chọn trả</span></td></tr>
+            </tbody>
+          </table>
+        </main>
+      </div>
+    </section>
+
+    <!-- WF-09: Quản lý sách và bản sách - Hình 3.19 -->
+    <section class="screen" data-wf="wf_09_sach_va_ban_sach">
+      <div class="staff-shell">
+        <aside class="sidebar">
+          <div class="side-brand">
+            <div class="logo-box" style="width:38px;height:38px;"><svg viewBox="0 0 38 38"><line x1="0" y1="0" x2="38" y2="38" stroke="#9CA3AF"/><line x1="38" y1="0" x2="0" y2="38" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Quản lý và lưu hành</div></div>
+          </div>
+          <nav class="side-nav">
+            <div><div class="side-group-label">Chung</div><div class="side-item">Tổng quan</div><div class="side-item">Tra cứu</div></div>
+            <div><div class="side-group-label">Lưu hành</div><div class="side-item">Lập phiếu mượn</div><div class="side-item">Trả và gia hạn</div></div>
+            <div><div class="side-group-label">Danh mục</div><div class="side-item active">Sách và bản sách</div><div class="side-item">Độc giả</div></div>
+            <div><div class="side-group-label">Quản lý</div><div class="side-item">Lịch sử và đối soát</div></div>
+          </nav>
+          <div class="side-user">
+            <div class="avatar-dark">VQ</div>
+            <div class="grow"><div style="font-size:12.5px;font-weight:700;">Nhân viên quầy</div><div style="font-size:11px;color:#D1D5DB;">Nhân viên</div></div>
+          </div>
+        </aside>
+
+        <main class="staff-main">
+          <div class="page-head">
+            <div>
+              <h1>Sách và bản sách</h1>
+              <p>Quản lý danh mục đầu sách, bản sách và vị trí lưu trữ trên kệ.</p>
+            </div>
+            <div class="row">
+              <div class="btn">Vị trí lưu trữ</div>
+              <div class="btn btn-pri">Thêm đầu sách</div>
+            </div>
+          </div>
+
+          <div class="input" style="max-width:520px;height:40px;">Tìm theo tên sách, tác giả, ISBN, mã sách hoặc mã bản</div>
+
+          <div class="card" style="padding:0;overflow:hidden;border:1.5px solid #1F2937;">
+            <div class="row" style="padding:16px;gap:14px;">
+              <div class="media" style="width:44px;height:64px;"><svg viewBox="0 0 44 64"><line x1="0" y1="0" x2="44" y2="64" stroke="#6B7280"/><line x1="44" y1="0" x2="0" y2="64" stroke="#6B7280"/></svg></div>
+              <div class="grow">
+                <div class="row"><span class="code">T01</span><b style="font-size:16px;">Kiến trúc và thiết kế phần mềm</b></div>
+                <div class="sec-txt" style="font-size:12px;margin-top:2px;">Nguyễn Văn Hùng, Trần Thu Hà · Giáo trình · <span class="mono">ISBN 978-604-1001</span></div>
+              </div>
+              <div style="width:220px;">
+                <div class="between" style="font-size:11px;margin-bottom:4px;"><b>2 bản</b><span class="muted">sẵn 1 · tại chỗ 1</span></div>
+                <div class="track"><div class="fill-dark" style="width:50%;"></div><div class="fill-light" style="width:50%;"></div></div>
+              </div>
+              <span class="btn btn-sm">Sửa</span>
+              <span class="btn btn-pri btn-sm">Bản sách ^</span>
+            </div>
+
+            <div style="background:#F4F5F7;border-top:1px solid #9CA3AF;padding:16px;" class="col">
+              <table class="tbl">
+                <thead><tr><th>Mã bản</th><th>Vị trí</th><th>Chế độ</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="code">BS0101</span></td><td><div class="input filled" style="height:32px;">GT-A01 · Phòng mượn giáo trình</div></td><td><div class="input filled" style="height:32px;">Cho mượn về</div></td><td><div class="input filled" style="height:32px;">Sẵn sàng</div></td></tr>
+                  <tr><td><span class="code">BS0102</span></td><td><div class="input filled" style="height:32px;">DT-C01 · Phòng đọc tại chỗ</div></td><td><div class="input filled" style="height:32px;">Chỉ đọc tại chỗ</div></td><td><div class="input filled" style="height:32px;">Sẵn sàng</div></td></tr>
+                </tbody>
+              </table>
+              <div class="card-dashed">
+                <div class="bold" style="font-size:12.5px;margin-bottom:10px;">+ Thêm bản sách mới</div>
+                <div style="display:grid;grid-template-columns:1fr 1.6fr 1fr auto;gap:10px;align-items:end;">
+                  <div><div class="field-lbl">Mã bản sách</div><div class="input" style="height:36px;">BS0103</div></div>
+                  <div><div class="field-lbl">Vị trí</div><div class="input filled" style="height:36px;">GT-A01 · Phòng mượn giáo trình</div></div>
+                  <div><div class="field-lbl">Chế độ</div><div class="input filled" style="height:36px;">Cho mượn về</div></div>
+                  <div class="btn btn-pri" style="height:36px;">Thêm</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card row" style="padding:14px 16px;gap:14px;">
+            <div class="media" style="width:44px;height:64px;"><svg viewBox="0 0 44 64"><line x1="0" y1="0" x2="44" y2="64" stroke="#6B7280"/><line x1="44" y1="0" x2="0" y2="64" stroke="#6B7280"/></svg></div>
+            <div class="grow"><div class="row"><span class="code">T02</span><b style="font-size:16px;">Cơ sở dữ liệu</b></div><div class="sec-txt" style="font-size:12px;">Phạm Minh Tuấn · Giáo trình · <span class="mono">ISBN 978-604-1038</span></div></div>
+            <div style="width:220px;"><div class="between" style="font-size:11px;margin-bottom:4px;"><b>4 bản</b><span class="muted">sẵn 3 · giữ 1</span></div><div class="track"><div class="fill-dark" style="width:75%;"></div><div class="fill-mid" style="width:25%;"></div></div></div>
+            <span class="btn btn-sm">Sửa</span><span class="btn btn-sm">Bản sách v</span>
+          </div>
+
+          <div class="card row" style="padding:14px 16px;gap:14px;">
+            <div class="media" style="width:44px;height:64px;"><svg viewBox="0 0 44 64"><line x1="0" y1="0" x2="44" y2="64" stroke="#6B7280"/><line x1="44" y1="0" x2="0" y2="64" stroke="#6B7280"/></svg></div>
+            <div class="grow"><div class="row"><span class="code">T03</span><b style="font-size:16px;">Lập trình hướng đối tượng với Java</b></div><div class="sec-txt" style="font-size:12px;">Lê Quang Vinh · Giáo trình · <span class="mono">ISBN 978-604-1075</span></div></div>
+            <div style="width:220px;"><div class="between" style="font-size:11px;margin-bottom:4px;"><b>3 bản</b><span class="muted">sẵn 2 · mượn 1</span></div><div class="track"><div class="fill-dark" style="width:67%;"></div><div class="fill-mid" style="width:33%;"></div></div></div>
+            <span class="btn btn-sm">Sửa</span><span class="btn btn-sm">Bản sách v</span>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- WF-10: Quản lý độc giả - Hình 3.20 -->
+    <section class="screen" data-wf="wf_10_doc_gia">
+      <div class="staff-shell">
+        <aside class="sidebar">
+          <div class="side-brand">
+            <div class="logo-box" style="width:38px;height:38px;"><svg viewBox="0 0 38 38"><line x1="0" y1="0" x2="38" y2="38" stroke="#9CA3AF"/><line x1="38" y1="0" x2="0" y2="38" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Quản lý và lưu hành</div></div>
+          </div>
+          <nav class="side-nav">
+            <div><div class="side-group-label">Chung</div><div class="side-item">Tổng quan</div><div class="side-item">Tra cứu</div></div>
+            <div><div class="side-group-label">Lưu hành</div><div class="side-item">Lập phiếu mượn</div><div class="side-item">Trả và gia hạn</div></div>
+            <div><div class="side-group-label">Danh mục</div><div class="side-item">Sách và bản sách</div><div class="side-item active">Độc giả</div></div>
+            <div><div class="side-group-label">Quản lý</div><div class="side-item">Lịch sử và đối soát</div></div>
+          </nav>
+          <div class="side-user">
+            <div class="avatar-dark">VQ</div>
+            <div class="grow"><div style="font-size:12.5px;font-weight:700;">Nhân viên quầy</div><div style="font-size:11px;color:#D1D5DB;">Nhân viên</div></div>
+          </div>
+        </aside>
+
+        <main class="staff-main">
+          <div class="page-head">
+            <div>
+              <h1>Độc giả</h1>
+              <p>Quản lý hồ sơ bạn đọc, nhóm độc giả và hiệu lực thẻ thư viện.</p>
+            </div>
+            <div class="btn btn-pri">Thêm độc giả</div>
+          </div>
+
+          <div class="grid-4">
+            <div class="stat"><div class="stat-top"><span>Tổng độc giả</span></div><div class="stat-val">6</div></div>
+            <div class="stat"><div class="stat-top"><span>Sinh viên</span></div><div class="stat-val">5</div></div>
+            <div class="stat"><div class="stat-top"><span>Giảng viên</span></div><div class="stat-val">1</div></div>
+            <div class="stat warn"><div class="stat-top"><span>Thẻ khóa / hết hạn</span></div><div class="stat-val">1</div></div>
+          </div>
+
+          <div class="input" style="max-width:480px;height:40px;">Tìm theo mã hoặc họ tên</div>
+
+          <table class="tbl">
+            <thead><tr><th>Độc giả</th><th>Nhóm</th><th>Thẻ</th><th>Hết hạn</th><th style="text-align:right;">Thao tác</th></tr></thead>
+            <tbody>
+              <tr><td><div class="row"><div class="avatar-light avatar-sm">VA</div><div><b>Nguyễn Văn An</b><div class="muted mono" style="font-size:11px;">SV001 · sv001@example.edu.vn</div></div></div></td><td><span class="pill">Sinh viên</span></td><td><span class="pill dashed">Hoạt động</span></td><td class="mono">26/12/2027</td><td style="text-align:right;"><span class="btn btn-sm">Sửa</span></td></tr>
+              <tr style="background:#F3F4F6;"><td><div class="row"><div class="avatar-light avatar-sm">TB</div><div><b>Trần Thị Bình</b><div class="muted mono" style="font-size:11px;">SV002 · sv002@example.edu.vn</div></div></div></td><td><span class="pill">Sinh viên</span></td><td><span class="pill solid">Bị khóa</span></td><td class="mono">26/12/2027</td><td style="text-align:right;"><span class="btn btn-sm">Sửa</span></td></tr>
+              <tr><td><div class="row"><div class="avatar-light avatar-sm">MC</div><div><b>Lê Minh Châu</b><div class="muted mono" style="font-size:11px;">SV003 · sv003@example.edu.vn</div></div></div></td><td><span class="pill">Sinh viên</span></td><td><span class="pill dashed">Hoạt động</span></td><td class="mono">26/12/2027</td><td style="text-align:right;"><span class="btn btn-sm">Sửa</span></td></tr>
+              <tr><td><div class="row"><div class="avatar-light avatar-sm">QD</div><div><b>Phạm Quốc Dũng</b><div class="muted mono" style="font-size:11px;">SV004 · sv004@example.edu.vn</div></div></div></td><td><span class="pill">Sinh viên</span></td><td><span class="pill dashed">Hoạt động</span></td><td class="mono">26/12/2027</td><td style="text-align:right;"><span class="btn btn-sm">Sửa</span></td></tr>
+              <tr><td><div class="row"><div class="avatar-light avatar-sm">TH</div><div><b>Hoàng Thu Hà</b><div class="muted mono" style="font-size:11px;">SV005 · sv005@example.edu.vn</div></div></div></td><td><span class="pill">Sinh viên</span></td><td><span class="pill dashed">Hoạt động</span></td><td class="mono">26/12/2027</td><td style="text-align:right;"><span class="btn btn-sm">Sửa</span></td></tr>
+              <tr><td><div class="row"><div class="avatar-light avatar-sm">DH</div><div><b>Đỗ Thanh Hải</b><div class="muted mono" style="font-size:11px;">GV001 · gv001@example.edu.vn</div></div></div></td><td><span class="pill solid">Giảng viên</span></td><td><span class="pill dashed">Hoạt động</span></td><td class="mono">26/12/2027</td><td style="text-align:right;"><span class="btn btn-sm">Sửa</span></td></tr>
+            </tbody>
+          </table>
+        </main>
+      </div>
+    </section>
+
+    <!-- WF-11: Lịch sử và đối soát - Hình 3.21 -->
+    <section class="screen tall" data-wf="wf_11_lich_su_doi_soat">
+      <div class="staff-shell">
+        <aside class="sidebar">
+          <div class="side-brand">
+            <div class="logo-box" style="width:38px;height:38px;"><svg viewBox="0 0 38 38"><line x1="0" y1="0" x2="38" y2="38" stroke="#9CA3AF"/><line x1="38" y1="0" x2="0" y2="38" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Quản lý và lưu hành</div></div>
+          </div>
+          <nav class="side-nav">
+            <div><div class="side-group-label">Chung</div><div class="side-item">Tổng quan</div><div class="side-item">Tra cứu</div></div>
+            <div><div class="side-group-label">Quản lý</div><div class="side-item">Quy định mượn trả</div><div class="side-item active">Lịch sử và đối soát</div></div>
+          </nav>
+          <div class="side-user">
+            <div class="avatar-dark">QL</div>
+            <div class="grow"><div style="font-size:12.5px;font-weight:700;">Quản lý thư viện</div><div style="font-size:11px;color:#D1D5DB;">Quản lý</div></div>
+          </div>
+        </aside>
+
+        <main class="staff-main">
+          <div class="page-head">
+            <div>
+              <h1>Lịch sử và đối soát</h1>
+              <p>Theo dõi nhật ký lưu hành và đối soát trạng thái bản sách theo từng đầu sách.</p>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <div class="tab active">Đối soát kho sách <span class="count-chip">13</span></div>
+            <div class="tab">Nhật ký giao dịch <span class="count-chip">11</span></div>
+          </div>
+
+          <div class="banner">
+            <span class="step-num" style="border-radius:999px;">OK</span>
+            <div><div class="bold" style="font-size:15px;">Số liệu khớp ở mọi đầu sách</div><div class="sec-txt" style="font-size:12px;">Đã kiểm tra 13 đầu sách trong kho lưu hành. Đối soát kiểm tra tổng số bản khớp với phiếu đặt và phiếu mượn đang mở.</div></div>
+          </div>
+
+          <div class="sec-head">
+            <div class="sec-title">Chi tiết theo đầu sách</div>
+            <div class="row" style="font-size:11px;color:#4B5563;">
+              <span>[Sẵn]</span><span>[Giữ]</span><span>[Mượn]</span><span>[Hư/Mất]</span><span>[Tại chỗ]</span>
+            </div>
+          </div>
+
+          <table class="tbl">
+            <thead><tr><th>Đầu sách</th><th style="width:150px;">Phân bổ</th><th>Sẵn</th><th>Giữ</th><th>Mượn</th><th>Hư/Mất</th><th>Tại chỗ</th><th>Tổng</th><th>Đối soát</th></tr></thead>
+            <tbody>
+              <tr><td><b>Kiến trúc và thiết kế phần mềm</b></td><td><div class="track"><div class="fill-dark" style="width:50%;"></div><div class="fill-light" style="width:50%;"></div></div></td><td class="mono">1</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td><td class="mono bold">2</td><td><span class="pill dashed">Khớp</span></td></tr>
+              <tr><td><b>Cơ sở dữ liệu</b></td><td><div class="track"><div class="fill-dark" style="width:75%;"></div><div class="fill-mid" style="width:25%;"></div></div></td><td class="mono">3</td><td class="mono">1</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono bold">4</td><td><span class="pill dashed">Khớp</span></td></tr>
+              <tr><td><b>Lập trình hướng đối tượng với Java</b></td><td><div class="track"><div class="fill-dark" style="width:67%;"></div><div class="fill-mid" style="width:33%;"></div></div></td><td class="mono">2</td><td class="mono">0</td><td class="mono">1</td><td class="mono">0</td><td class="mono">0</td><td class="mono bold">3</td><td><span class="pill dashed">Khớp</span></td></tr>
+              <tr><td><b>Mạng máy tính</b></td><td><div class="track"><div class="fill-mid" style="width:100%;"></div></div></td><td class="mono">0</td><td class="mono">0</td><td class="mono">2</td><td class="mono">0</td><td class="mono">0</td><td class="mono bold">2</td><td><span class="pill dashed">Khớp</span></td></tr>
+              <tr><td><b>Phân tích và thiết kế HTTT</b></td><td><div class="track"><div class="fill-dark" style="width:33%;"></div><div class="fill-mid" style="width:33%;"></div><div class="fill-light" style="width:34%;"></div></div></td><td class="mono">1</td><td class="mono">0</td><td class="mono">1</td><td class="mono">1</td><td class="mono">0</td><td class="mono bold">3</td><td><span class="pill dashed">Khớp</span></td></tr>
+              <tr><td><b>Từ điển thuật ngữ CNTT</b></td><td><div class="track"><div class="fill-light" style="width:100%;"></div></div></td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">2</td><td class="mono bold">2</td><td><span class="pill dashed">Khớp</span></td></tr>
+            </tbody>
+          </table>
+
+          <div class="sec-head" style="margin-top:6px;"><div class="sec-title">Đang quá hạn <span class="count-chip">3</span></div></div>
+          <div class="grid-3">
+            <div class="card row" style="padding:12px;"><div class="avatar-light avatar-sm">TB</div><div class="grow"><div class="bold" style="font-size:12.5px;">Phân tích và thiết kế HTTT</div><div class="muted mono" style="font-size:11px;">SV002 · BS0502</div></div><span class="pill solid">-20d</span></div>
+            <div class="card row" style="padding:12px;"><div class="avatar-light avatar-sm">MC</div><div class="grow"><div class="bold" style="font-size:12.5px;">Điện toán đám mây</div><div class="muted mono" style="font-size:11px;">SV003 · BS1002</div></div><span class="pill solid">-15d</span></div>
+            <div class="card row" style="padding:12px;"><div class="avatar-light avatar-sm">MC</div><div class="grow"><div class="bold" style="font-size:12.5px;">Lập trình OOP với Java</div><div class="muted mono" style="font-size:11px;">SV003 · BS0301</div></div><span class="pill solid">-10d</span></div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- WF-12: Cấu hình quy định mượn trả - Hình 3.22 -->
+    <section class="screen" data-wf="wf_12_cau_hinh_quy_dinh">
+      <div class="staff-shell">
+        <aside class="sidebar">
+          <div class="side-brand">
+            <div class="logo-box" style="width:38px;height:38px;"><svg viewBox="0 0 38 38"><line x1="0" y1="0" x2="38" y2="38" stroke="#9CA3AF"/><line x1="38" y1="0" x2="0" y2="38" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Quản lý và lưu hành</div></div>
+          </div>
+          <nav class="side-nav">
+            <div><div class="side-group-label">Chung</div><div class="side-item">Tổng quan</div><div class="side-item">Tra cứu</div></div>
+            <div><div class="side-group-label">Quản lý</div><div class="side-item active">Quy định mượn trả</div><div class="side-item">Lịch sử và đối soát</div></div>
+          </nav>
+          <div class="side-user">
+            <div class="avatar-dark">QL</div>
+            <div class="grow"><div style="font-size:12.5px;font-weight:700;">Quản lý thư viện</div><div style="font-size:11px;color:#D1D5DB;">Quản lý</div></div>
+          </div>
+        </aside>
+
+        <main class="staff-main">
+          <div class="page-head">
+            <div>
+              <h1>Quy định mượn trả</h1>
+              <p>Thiết lập hạn mức mượn, thời hạn, số lượt gia hạn và thời gian giữ chỗ theo nhóm độc giả.</p>
+            </div>
+          </div>
+
+          <div class="card row" style="gap:16px;">
+            <div class="switch-on"><span></span></div>
+            <div>
+              <div class="bold" style="font-size:14.5px;">Chặn mượn khi còn sách quá hạn</div>
+              <div class="sec-txt" style="font-size:12.5px;">Khi bật, độc giả đang giữ sách quá hạn không thể đặt mượn trực tuyến hoặc lập phiếu tại quầy.</div>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <div class="tab active">Sinh viên</div>
+            <div class="tab">Giảng viên</div>
+            <div class="tab">Lịch sử phiên bản <span class="count-chip">4</span></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card col" style="gap:16px;padding:22px;">
+              <div class="between" style="border-bottom:1px solid #9CA3AF;padding-bottom:12px;">
+                <div><div class="bold" style="font-size:19px;">Giáo trình</div><div class="muted" style="font-size:12px;">Sinh viên</div></div>
+                <span class="pill solid">Phiên bản 1</span>
+              </div>
+              <div class="grid-2" style="gap:12px;">
+                <div><div class="field-lbl">Tối đa</div><div class="input filled between mono"><span>10</span><span class="muted">cuốn</span></div></div>
+                <div><div class="field-lbl">Thời hạn mượn</div><div class="input filled between mono"><span>60</span><span class="muted">ngày</span></div></div>
+                <div><div class="field-lbl">Số lần gia hạn</div><div class="input filled between mono"><span>1</span><span class="muted">lần</span></div></div>
+                <div><div class="field-lbl">Mỗi lần gia hạn</div><div class="input filled between mono"><span>30</span><span class="muted">ngày</span></div></div>
+                <div><div class="field-lbl">Giữ sách khi đặt</div><div class="input filled between mono"><span>24</span><span class="muted">giờ</span></div></div>
+                <div><div class="field-lbl">Áp dụng từ</div><div class="input filled mono">2026-12-26</div></div>
+              </div>
+              <div class="btn btn-muted" style="width:100%;height:40px;">Chưa có thay đổi</div>
+            </div>
+
+            <div class="card col" style="gap:16px;padding:22px;">
+              <div class="between" style="border-bottom:1px solid #9CA3AF;padding-bottom:12px;">
+                <div><div class="bold" style="font-size:19px;">Tham khảo</div><div class="muted" style="font-size:12px;">Sinh viên</div></div>
+                <span class="pill solid">Phiên bản 1</span>
+              </div>
+              <div class="grid-2" style="gap:12px;">
+                <div><div class="field-lbl">Tối đa</div><div class="input filled between mono"><span>5</span><span class="muted">cuốn</span></div></div>
+                <div><div class="field-lbl">Thời hạn mượn</div><div class="input filled between mono"><span>30</span><span class="muted">ngày</span></div></div>
+                <div><div class="field-lbl">Số lần gia hạn</div><div class="input filled between mono"><span>1</span><span class="muted">lần</span></div></div>
+                <div><div class="field-lbl">Mỗi lần gia hạn</div><div class="input filled between mono"><span>7</span><span class="muted">ngày</span></div></div>
+                <div><div class="field-lbl">Giữ sách khi đặt</div><div class="input filled between mono"><span>24</span><span class="muted">giờ</span></div></div>
+                <div><div class="field-lbl">Áp dụng từ</div><div class="input filled mono">2026-12-26</div></div>
+              </div>
+              <div class="btn btn-pri" style="width:100%;height:40px;">Lưu thành phiên bản mới</div>
+            </div>
+          </div>
+
+          <div class="banner-light">Mỗi lần lưu sẽ sinh phiên bản mới (v2, v3...) trong bảng borrowing_policy. Phiếu mượn đã lập vẫn giữ nguyên phiên bản cũ đã áp dụng.</div>
+        </main>
+      </div>
+    </section>
+
+    <!-- WF-13: Tài khoản và phân quyền - Hình 3.23 -->
+    <section class="screen tall" data-wf="wf_13_tai_khoan">
+      <div class="staff-shell">
+        <aside class="sidebar">
+          <div class="side-brand">
+            <div class="logo-box" style="width:38px;height:38px;"><svg viewBox="0 0 38 38"><line x1="0" y1="0" x2="38" y2="38" stroke="#9CA3AF"/><line x1="38" y1="0" x2="0" y2="38" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Quản lý và lưu hành</div></div>
+          </div>
+          <nav class="side-nav">
+            <div><div class="side-group-label">Chung</div><div class="side-item">Tra cứu</div></div>
+            <div><div class="side-group-label">Quản trị</div><div class="side-item active">Tài khoản</div><div class="side-item">Nhập dữ liệu cũ</div></div>
+          </nav>
+          <div class="side-user">
+            <div class="avatar-dark">QT</div>
+            <div class="grow"><div style="font-size:12.5px;font-weight:700;">Quản trị hệ thống</div><div style="font-size:11px;color:#D1D5DB;">Quản trị</div></div>
+          </div>
+        </aside>
+
+        <main class="staff-main">
+          <div class="page-head">
+            <div>
+              <h1>Tài khoản và phân quyền</h1>
+              <p>Quản lý tài khoản đăng nhập, phân quyền vai trò và nhật ký truy cập hệ thống.</p>
+            </div>
+            <div class="btn btn-pri">Tạo tài khoản</div>
+          </div>
+
+          <div class="grid-4">
+            <div class="stat"><div class="stat-top"><span>Tổng tài khoản</span></div><div class="stat-val">9</div></div>
+            <div class="stat"><div class="stat-top"><span>Độc giả</span></div><div class="stat-val">6</div></div>
+            <div class="stat"><div class="stat-top"><span>Nhân sự thư viện</span></div><div class="stat-val">3</div></div>
+            <div class="stat"><div class="stat-top"><span>Đang bị khóa</span></div><div class="stat-val">0</div></div>
+          </div>
+
+          <table class="tbl">
+            <thead><tr><th>Tài khoản</th><th>Vai trò</th><th>Trạng thái</th><th style="text-align:right;">Thao tác</th></tr></thead>
+            <tbody>
+              <tr><td><div class="row"><div class="avatar-light avatar-sm">QT</div><div><b>Quản trị hệ thống</b> <span class="pill solid">Bạn</span><div class="muted mono" style="font-size:11px;">quantri01</div></div></div></td><td><div class="input filled" style="height:32px;width:130px;">Quản trị</div></td><td><span class="pill dashed">Hoạt động</span></td><td style="text-align:right;"><span class="btn btn-sm">Đặt lại mật khẩu</span> <span class="btn btn-muted btn-sm">Khóa</span></td></tr>
+              <tr><td><div class="row"><div class="avatar-light avatar-sm">QL</div><div><b>Quản lý thư viện</b><div class="muted mono" style="font-size:11px;">quanly01</div></div></div></td><td><div class="input filled" style="height:32px;width:130px;">Quản lý</div></td><td><span class="pill dashed">Hoạt động</span></td><td style="text-align:right;"><span class="btn btn-sm">Đặt lại mật khẩu</span> <span class="btn btn-sm">Khóa</span></td></tr>
+              <tr><td><div class="row"><div class="avatar-light avatar-sm">VQ</div><div><b>Nhân viên quầy</b><div class="muted mono" style="font-size:11px;">thuthu01</div></div></div></td><td><div class="input filled" style="height:32px;width:130px;">Nhân viên</div></td><td><span class="pill dashed">Hoạt động</span></td><td style="text-align:right;"><span class="btn btn-sm">Đặt lại mật khẩu</span> <span class="btn btn-sm">Khóa</span></td></tr>
+              <tr><td><div class="row"><div class="avatar-light avatar-sm">VA</div><div><b>Nguyễn Văn An</b><div class="muted mono" style="font-size:11px;">sv001</div></div></div></td><td><div class="input filled" style="height:32px;width:130px;">Độc giả</div></td><td><span class="pill dashed">Hoạt động</span></td><td style="text-align:right;"><span class="btn btn-sm">Đặt lại mật khẩu</span> <span class="btn btn-sm">Khóa</span></td></tr>
+              <tr><td><div class="row"><div class="avatar-light avatar-sm">TB</div><div><b>Trần Thị Bình</b><div class="muted mono" style="font-size:11px;">sv002</div></div></div></td><td><div class="input filled" style="height:32px;width:130px;">Độc giả</div></td><td><span class="pill dashed">Hoạt động</span></td><td style="text-align:right;"><span class="btn btn-sm">Đặt lại mật khẩu</span> <span class="btn btn-sm">Khóa</span></td></tr>
+            </tbody>
+          </table>
+
+          <div class="sec-head" style="margin-top:8px;">
+            <div class="sec-title">Nhật ký kiểm toán <span class="count-chip">12</span></div>
+            <div class="input" style="width:270px;height:34px;">Lọc tài khoản, thao tác, đối tượng</div>
+          </div>
+
+          <table class="tbl">
+            <thead><tr><th>Thời điểm</th><th>Tài khoản</th><th>Thao tác</th><th>Đối tượng</th><th>Địa chỉ IP</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">26/12/2026 14:50</td><td class="mono bold">quantri01</td><td><span class="pill">Đăng nhập</span></td><td>Tài khoản quantri01</td><td><span class="code">172.18.0.1</span></td></tr>
+              <tr><td class="mono">26/12/2026 14:48</td><td class="mono bold">quanly01</td><td><span class="pill">Đổi quy định</span></td><td>STUDENT - TEXTBOOK</td><td><span class="code">172.18.0.1</span></td></tr>
+              <tr><td class="mono">26/12/2026 14:45</td><td class="mono bold">sv001</td><td><span class="pill solid">Đăng nhập sai</span></td><td>Tài khoản sv001</td><td><span class="code">172.18.0.1</span></td></tr>
+            </tbody>
+          </table>
+        </main>
+      </div>
+    </section>
+
+    <!-- WF-14: Kiểm tra và nhập dữ liệu cũ (UC-11) - Hình 3.24 -->
+    <section class="screen tall" data-wf="wf_14_nhap_du_lieu_cu">
+      <div class="staff-shell">
+        <aside class="sidebar">
+          <div class="side-brand">
+            <div class="logo-box" style="width:38px;height:38px;"><svg viewBox="0 0 38 38"><line x1="0" y1="0" x2="38" y2="38" stroke="#9CA3AF"/><line x1="38" y1="0" x2="0" y2="38" stroke="#9CA3AF"/></svg></div>
+            <div><div class="brand-title">Thư viện Đại học</div><div class="brand-sub">Quản lý và lưu hành</div></div>
+          </div>
+          <nav class="side-nav">
+            <div><div class="side-group-label">Chung</div><div class="side-item">Tra cứu</div></div>
+            <div><div class="side-group-label">Quản trị</div><div class="side-item">Tài khoản</div><div class="side-item active">Nhập dữ liệu cũ</div></div>
+          </nav>
+          <div class="side-user">
+            <div class="avatar-dark">QT</div>
+            <div class="grow"><div style="font-size:12.5px;font-weight:700;">Quản trị hệ thống</div><div style="font-size:11px;color:#D1D5DB;">Quản trị</div></div>
+          </div>
+        </aside>
+
+        <main class="staff-main">
+          <div class="page-head">
+            <div>
+              <h1>Kiểm tra và nhập dữ liệu cũ</h1>
+              <p>Nạp danh mục đầu sách, bản sách hoặc độc giả từ tệp CSV qua 6 bước kiểm tra chất lượng trước khi ghi vào hệ thống.</p>
+            </div>
+            <div class="btn">Tải tệp mẫu (.csv)</div>
+          </div>
+
+          <div class="tabs">
+            <div class="tab active">Đầu sách</div>
+            <div class="tab">Bản sách</div>
+            <div class="tab">Độc giả</div>
+          </div>
+
+          <div class="card-dashed" style="text-align:center;padding:22px;">
+            <div class="bold" style="font-size:15px;">Đang chọn tệp: dau_sach_co_loi.csv</div>
+            <div class="muted mono" style="font-size:11px;margin-top:4px;">Cột bắt buộc: titleId, isbn, title, authors, publisher, publishYear, docType, active</div>
+            <div class="row" style="justify-content:center;margin-top:12px;">
+              <span class="btn btn-pri btn-sm">Chọn tệp CSV</span>
+              <span class="btn btn-sm">Nạp tệp mẫu hợp lệ (3 dòng)</span>
+              <span class="btn btn-sm">Nạp tệp mẫu có lỗi (5 dòng)</span>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="stat"><div class="stat-top"><span>Tổng dòng đọc được</span></div><div class="stat-val">5</div></div>
+            <div class="stat"><div class="stat-top"><span>Dòng hợp lệ</span></div><div class="stat-val">1</div></div>
+            <div class="stat warn"><div class="stat-top"><span>Dòng cần xử lý</span></div><div class="stat-val">4</div></div>
+          </div>
+
+          <div class="sec-head"><div class="sec-title">Kết quả 6 kiểm tra chất lượng dữ liệu</div></div>
+          <div class="grid-3" style="gap:10px;">
+            <div class="card" style="padding:11px;"><div class="between"><span class="mono muted" style="font-size:11px;">Kiểm tra 1</span><span class="pill dashed">Đạt</span></div><div class="bold" style="font-size:12.5px;margin-top:5px;">Cấu trúc tệp và cột bắt buộc</div></div>
+            <div class="card" style="padding:11px;background:#F3F4F6;border-width:1.5px;border-color:#374151;"><div class="between"><span class="mono muted" style="font-size:11px;">Kiểm tra 2</span><span class="pill solid">1 lỗi</span></div><div class="bold" style="font-size:12.5px;margin-top:5px;">Trường bắt buộc không trống</div></div>
+            <div class="card" style="padding:11px;background:#F3F4F6;border-width:1.5px;border-color:#374151;"><div class="between"><span class="mono muted" style="font-size:11px;">Kiểm tra 3</span><span class="pill solid">2 lỗi</span></div><div class="bold" style="font-size:12.5px;margin-top:5px;">Kiểu dữ liệu và miền giá trị</div></div>
+            <div class="card" style="padding:11px;background:#F3F4F6;border-width:1.5px;border-color:#374151;"><div class="between"><span class="mono muted" style="font-size:11px;">Kiểm tra 4</span><span class="pill solid">1 lỗi</span></div><div class="bold" style="font-size:12.5px;margin-top:5px;">Không trùng mã trong tệp nhập</div></div>
+            <div class="card" style="padding:11px;"><div class="between"><span class="mono muted" style="font-size:11px;">Kiểm tra 5</span><span class="pill dashed">Đạt</span></div><div class="bold" style="font-size:12.5px;margin-top:5px;">Toàn vẹn tham chiếu và nghiệp vụ</div></div>
+            <div class="card" style="padding:11px;background:#F3F4F6;border-width:1.5px;border-color:#374151;"><div class="between"><span class="mono muted" style="font-size:11px;">Kiểm tra 6</span><span class="pill solid">1 lỗi</span></div><div class="bold" style="font-size:12.5px;margin-top:5px;">Đối chiếu trùng với dữ liệu hiện có</div></div>
+          </div>
+
+          <div class="between">
+            <div class="sec-title">Xem trước dữ liệu nhập <span class="count-chip">5</span></div>
+            <div class="row" style="gap:6px;"><span class="pill solid">Tất cả (5)</span><span class="pill">Hợp lệ (1)</span><span class="pill">Có lỗi (4)</span></div>
+          </div>
+
+          <table class="tbl">
+            <thead><tr><th>Dòng</th><th>Mã sách</th><th>Tên sách</th><th>Kết quả</th><th>Chi tiết lỗi</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">2</td><td class="mono bold">T14</td><td>Học máy ứng dụng</td><td><span class="pill dashed">Đạt</span></td><td class="muted">Hợp lệ</td></tr>
+              <tr style="background:#F3F4F6;"><td class="mono">3</td><td class="mono bold">T01</td><td>Trùng mã hiện có</td><td><span class="pill solid">Lỗi</span></td><td>[K6] Mã đầu sách đã tồn tại</td></tr>
+              <tr style="background:#F3F4F6;"><td class="mono">4</td><td class="mono bold">T15</td><td>(trống)</td><td><span class="pill solid">Lỗi</span></td><td>[K2] Thiếu tên sách</td></tr>
+              <tr style="background:#F3F4F6;"><td class="mono">5</td><td class="mono bold">T16</td><td>Lập trình di động</td><td><span class="pill solid">Lỗi</span></td><td>[K3] Năm xuất bản / loại không hợp lệ</td></tr>
+              <tr style="background:#F3F4F6;"><td class="mono">6</td><td class="mono bold">T14</td><td>Trùng mã trong tệp</td><td><span class="pill solid">Lỗi</span></td><td>[K4] Trùng mã với dòng 2</td></tr>
+            </tbody>
+          </table>
+
+          <div class="card between" style="padding:12px 16px;">
+            <div class="row">
+              <span style="width:14px;height:14px;border:1.5px solid #111827;display:inline-block;"></span>
+              <span style="font-size:12px;font-weight:600;">Bỏ qua 4 dòng lỗi, chỉ nạp 1 dòng hợp lệ</span>
+              <span class="btn btn-sm">Tải báo cáo lỗi (.csv)</span>
+            </div>
+            <div class="btn btn-muted btn-sm">Nạp dữ liệu vào hệ thống (1 dòng)</div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- WF-15: Tra cứu trên điện thoại - Hình 3.25 -->
+    <section class="screen mobile" data-wf="wf_15_tra_cuu_mobile">
+      <header class="mob-header">
+        <div class="row" style="gap:8px;">
+          <div style="width:28px;height:28px;border:1px solid #9CA3AF;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">=</div>
+          <div class="logo-box" style="width:28px;height:28px;"><svg viewBox="0 0 28 28"><line x1="0" y1="0" x2="28" y2="28" stroke="#9CA3AF"/><line x1="28" y1="0" x2="0" y2="28" stroke="#9CA3AF"/></svg></div>
+          <div class="bold" style="font-size:14px;">Thư viện Đại học</div>
+        </div>
+        <div class="topbar-btn" style="height:30px;padding:0 10px;font-size:11.5px;">Đăng nhập</div>
+      </header>
+
+      <div class="mob-body">
+        <div class="hero" style="padding:14px;gap:10px;">
+          <svg class="hero-bg-x" viewBox="0 0 362 170" preserveAspectRatio="none">
+            <line x1="0" y1="0" x2="362" y2="170" stroke="#9CA3AF" stroke-dasharray="5 5" opacity="0.5"/>
+            <line x1="362" y1="0" x2="0" y2="170" stroke="#9CA3AF" stroke-dasharray="5 5" opacity="0.5"/>
+          </svg>
+          <div class="hero-content" style="gap:9px;">
+            <div class="bold" style="font-size:19px;">Danh mục tài liệu thư viện</div>
+            <div style="border-top:1px solid #9CA3AF;padding-top:6px;font-size:12px;"><b>13</b> đầu sách · <b>15</b> bản sẵn sàng</div>
+            <div class="row" style="gap:6px;">
+              <div class="input grow" style="height:36px;font-size:11.5px;">Tên sách, tác giả, ISBN...</div>
+              <div class="btn btn-pri btn-sm" style="height:36px;">Tìm</div>
+            </div>
+            <div class="row-wrap" style="gap:5px;">
+              <span class="pill solid">Tất cả</span>
+              <span class="pill" style="background:#FFFFFF;">Giáo trình</span>
+              <span class="pill" style="background:#FFFFFF;">Tham khảo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="between" style="border-bottom:1.5px solid #9CA3AF;padding-bottom:6px;">
+          <div class="bold" style="font-size:12px;">Danh mục hiện hành · 13 đầu sách</div>
+          <span class="pill">Kệ bìa</span>
+        </div>
+
+        <div class="card row" style="padding:12px;gap:12px;align-items:stretch;">
+          <div class="media" style="width:76px;height:112px;"><svg viewBox="0 0 76 112"><line x1="0" y1="0" x2="76" y2="112" stroke="#6B7280"/><line x1="76" y1="0" x2="0" y2="112" stroke="#6B7280"/></svg></div>
+          <div class="col grow" style="gap:5px;">
+            <div class="between"><span class="mono bold" style="font-size:10.5px;">T01</span><span class="muted" style="font-size:10.5px;">Giáo trình</span></div>
+            <div class="bold" style="font-size:13.5px;line-height:1.25;">Kiến trúc và thiết kế phần mềm</div>
+            <div class="sec-txt" style="font-size:11px;">Nguyễn Văn Hùng, Trần Thu Hà</div>
+            <div style="margin-top:auto;">
+              <div class="between" style="font-size:10.5px;margin-bottom:3px;"><b>Còn bản</b><span class="mono">1/1 bản</span></div>
+              <div class="track"><div class="fill-dark" style="width:100%;"></div></div>
+              <div class="row" style="margin-top:7px;gap:6px;"><span class="btn btn-sm" style="height:28px;font-size:10.5px;">Chi tiết</span><span class="btn btn-pri btn-sm grow" style="height:28px;font-size:10.5px;">Đặt mượn</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card row" style="padding:12px;gap:12px;align-items:stretch;">
+          <div class="media" style="width:76px;height:112px;"><svg viewBox="0 0 76 112"><line x1="0" y1="0" x2="76" y2="112" stroke="#6B7280"/><line x1="76" y1="0" x2="0" y2="112" stroke="#6B7280"/></svg></div>
+          <div class="col grow" style="gap:5px;">
+            <div class="between"><span class="mono bold" style="font-size:10.5px;">T02</span><span class="muted" style="font-size:10.5px;">Giáo trình</span></div>
+            <div class="bold" style="font-size:13.5px;line-height:1.25;">Cơ sở dữ liệu</div>
+            <div class="sec-txt" style="font-size:11px;">Phạm Minh Tuấn</div>
+            <div style="margin-top:auto;">
+              <div class="between" style="font-size:10.5px;margin-bottom:3px;"><b>Còn bản</b><span class="mono">3/4 bản</span></div>
+              <div class="track"><div class="fill-dark" style="width:75%;"></div></div>
+              <div class="row" style="margin-top:7px;gap:6px;"><span class="btn btn-sm" style="height:28px;font-size:10.5px;">Chi tiết</span><span class="btn btn-pri btn-sm grow" style="height:28px;font-size:10.5px;">Đặt mượn</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card row" style="padding:12px;gap:12px;align-items:stretch;">
+          <div class="media" style="width:76px;height:112px;"><svg viewBox="0 0 76 112"><line x1="0" y1="0" x2="76" y2="112" stroke="#6B7280"/><line x1="76" y1="0" x2="0" y2="112" stroke="#6B7280"/></svg></div>
+          <div class="col grow" style="gap:5px;">
+            <div class="between"><span class="mono bold" style="font-size:10.5px;">T04</span><span class="muted" style="font-size:10.5px;">Giáo trình</span></div>
+            <div class="bold" style="font-size:13.5px;line-height:1.25;">Mạng máy tính</div>
+            <div class="sec-txt" style="font-size:11px;">Đặng Thị Lan</div>
+            <div style="margin-top:auto;">
+              <div class="between" style="font-size:10.5px;margin-bottom:3px;"><span class="muted bold">Hết bản</span><span class="mono">0/2 bản</span></div>
+              <div class="track"></div>
+              <div class="row" style="margin-top:7px;gap:6px;"><span class="btn btn-sm" style="height:28px;font-size:10.5px;">Chi tiết</span><span class="btn btn-muted btn-sm grow" style="height:28px;font-size:10.5px;">Tạm hết</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

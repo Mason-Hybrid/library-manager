@@ -16,12 +16,15 @@ public interface ICirculationService {
     record LoanRow(long loanId, String code, String titleId, String title, String barcode, String readerCode, String readerName,
                    String borrowedAt, String dueAt, String status, String statusLabel, boolean overdue, int policyVersion,
                    int renewCount, int maxRenewals) {}
-    record ReconcileRow(String titleId, String title, int available, int reserved, int borrowed, int valid, int mismatched, boolean ok) {}
+    record ReconcileRow(String titleId, String title, int available, int reserved, int borrowed, int damaged, int lost,
+                        int readOnly, int valid, int totalCopies, int mismatched, boolean ok) {}
 
     /** UC-04 bước 1–2: kiểm tra thẻ, hạn mức còn lại, phiếu đặt đang giữ chỗ (MSG 12, 13, 14). */
     ReaderDesk checkReader(String readerCode);
     /** UC-04 bước 3–4: kiểm tra một bản sách trước khi đưa vào danh sách chờ (MSG 15 – 19). */
     DeskItem validateItem(long readerId, List<ItemRef> currentItems, String barcode);
+    /** UC-04 bước 3–4 kèm tên nhân viên để ghi lịch sử nếu tự động hết hạn phiếu đặt quá hạn. */
+    DeskItem validateItem(long readerId, List<ItemRef> currentItems, String barcode, String performedBy);
     /** UC-04 bước 5–8: cả lượt là một giao dịch (MSG 20 – 23). */
     List<LoanLine> borrow(long readerId, List<ItemRef> items, String performedBy);
     /** UC-05: ghi nhận trả sách. */

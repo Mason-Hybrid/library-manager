@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.library.modules.catalog.domain.DocType;
@@ -14,6 +15,7 @@ import vn.edu.library.modules.policy.domain.PolicyRepository;
 import vn.edu.library.modules.reader.domain.ReaderGroup;
 import vn.edu.library.shared.common.Codes;
 import vn.edu.library.shared.exception.BusinessException;
+import vn.edu.library.shared.exception.ConfigurationMissingException;
 
 @Service
 class BorrowingPolicyService implements IBorrowingPolicyService {
@@ -29,9 +31,14 @@ class BorrowingPolicyService implements IBorrowingPolicyService {
     }
 
     @Override
+    public Optional<BorrowingPolicy> findApplicablePolicy(ReaderGroup group, DocType docType) {
+        return repo.findApplicable(group, docType, OffsetDateTime.now(clock));
+    }
+
+    @Override
     public BorrowingPolicy getApplicablePolicy(ReaderGroup group, DocType docType) {
-        return repo.findApplicable(group, docType, OffsetDateTime.now(clock)).orElseThrow(
-                () -> new IllegalStateException("Chưa cấu hình quy định cho " + group + " / " + docType));
+        return findApplicablePolicy(group, docType).orElseThrow(
+                () -> new ConfigurationMissingException("Chưa cấu hình quy định cho " + group + " / " + docType));
     }
 
     @Override
@@ -50,6 +57,7 @@ class BorrowingPolicyService implements IBorrowingPolicyService {
         if (c.maxItems() <= 0 || c.loanDays() <= 0 || c.maxRenewals() < 0 || c.renewDays() <= 0 || c.holdHours() <= 0 || c.effectiveFrom() == null) {
             throw new BusinessException("INVALID", "Giá trị không hợp lệ: các ô phải là số dương và có ngày áp dụng.");
         }
+        repo.lockScope(c.readerGroup(), c.docType());
         int version = repo.findLatest(c.readerGroup(), c.docType()).map(BorrowingPolicy::version).orElse(0) + 1;
         var p = repo.insert(c.readerGroup(), c.docType(), c.maxItems(), c.loanDays(), c.maxRenewals(), c.renewDays(), c.holdHours(),
                 version, c.effectiveFrom());

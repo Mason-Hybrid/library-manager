@@ -18,4 +18,9 @@ class CatalogController {
                                               @RequestParam(required = false) DocType docType) {
         return catalog.searchTitles(q, docType);
     }
+
+    @GetMapping("/{titleId}/holdings")
+    ICatalogService.TitleHoldings holdings(@PathVariable String titleId) {
+        return catalog.titleHoldings(titleId);
+    }
 }

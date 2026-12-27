@@ -1,0 +1,47 @@
+databases:
+  - name: thuvien-db
+    databaseName: thuvien
+    user: thuvien
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: thuvien-nhom8
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    plan: free
+    region: singapore
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: thuvien-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: thuvien-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: thuvien-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: thuvien-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: thuvien-db
+          property: password
+      - key: DB_SSLMODE
+        value: prefer
+      - key: DB_POOL
+        value: "5"
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TZ
+        value: Asia/Ho_Chi_Minh

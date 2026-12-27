@@ -1,11 +1,12 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
   shutdown: graceful
+  forward-headers-strategy: native
 spring:
   application:
     name: thuvien
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/thuvien}
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:thuvien}?sslmode=${DB_SSLMODE:prefer}}
     username: ${DB_USER:thuvien}
     password: ${DB_PASSWORD:thuvien}
     hikari:
@@ -20,6 +21,11 @@ spring:
 library:
   session-idle-minutes: 30
   expire-holds-ms: 900000
+  ai:
+    api-key: ${GEMINI_API_KEY:${AI_API_KEY:}}
+    model: ${GEMINI_MODEL:${AI_MODEL:gemini-2.5-flash}}
+    base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+    timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:15}
 management:
   endpoints:
     web:

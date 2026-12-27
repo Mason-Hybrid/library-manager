@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Biểu trưng Thư viện Đại học">
+  <rect width="64" height="64" rx="10" fill="#141618"/>
+  <rect x="4" y="4" width="56" height="56" rx="7" stroke="#F2F2EE" stroke-opacity="0.18" stroke-width="1"/>
+  <path d="M12 21L32 14L52 21V43L32 50L12 43V21Z" fill="#1E3A5F"/>
+  <path d="M15 23L32 17.2V45.8L15 40V23Z" fill="#F2F2EE"/>
+  <path d="M49 23L32 17.2V45.8L49 40V23Z" fill="#DDDCD3"/>
+  <path d="M20.5 26.5L28 24V26.4L20.5 28.9V26.5Z" fill="#141618" fill-opacity="0.26"/>
+  <path d="M20.5 31.8L28 29.3V31.7L20.5 34.2V31.8Z" fill="#141618" fill-opacity="0.2"/>
+  <path d="M43.5 26.5L36 24V26.4L43.5 28.9V26.5Z" fill="#141618" fill-opacity="0.26"/>
+  <path d="M43.5 31.8L36 29.3V31.7L43.5 34.2V31.8Z" fill="#141618" fill-opacity="0.2"/>
+  <line x1="32" y1="17.2" x2="32" y2="45.8" stroke="#141618" stroke-width="1.8"/>
+  <path d="M29.2 44.5H34.8V55.2L32 52.6L29.2 55.2V44.5Z" fill="#B83227"/>
+</svg>

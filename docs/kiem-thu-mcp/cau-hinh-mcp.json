@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest", "--headless", "--isolated", "--browser", "chrome"]
+    },
+    "postman": {
+      "command": "npx",
+      "args": ["-y", "@postman/postman-mcp-server@latest", "--full"],
+      "env": {
+        "POSTMAN_API_KEY": "<dien Postman API key vao day>"
+      }
+    },
+    "zap": {
+      "type": "http",
+      "url": "http://127.0.0.1:8282/mcp",
+      "headers": {
+        "Authorization": "<ZAP security key>"
+      }
+    }
+  }
+}

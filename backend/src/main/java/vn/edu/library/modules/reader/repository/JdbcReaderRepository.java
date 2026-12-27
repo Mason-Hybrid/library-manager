@@ -32,13 +32,17 @@ class JdbcReaderRepository implements ReaderRepository {
                 .stream().findFirst();
     }
 
+    private static String escapeLike(String s) {
+        return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
     @Override
     public java.util.List<Reader> search(String keyword) {
-        String k = keyword == null ? "" : keyword.trim();
+        String k = escapeLike(keyword == null ? "" : keyword.trim());
         return jdbc.query("""
                 SELECT * FROM reader
-                WHERE :k = '' OR upper(reader_code) LIKE upper('%' || :k || '%')
-                   OR f_unaccent(lower(full_name)) LIKE '%' || f_unaccent(lower(:k)) || '%'
+                WHERE :k = '' OR upper(reader_code) LIKE upper('%' || :k || '%') ESCAPE '\\'
+                   OR f_unaccent(lower(full_name)) LIKE '%' || f_unaccent(lower(:k)) || '%' ESCAPE '\\'
                 ORDER BY reader_code LIMIT 200""", Map.of("k", k), JdbcReaderRepository::map);
     }
 

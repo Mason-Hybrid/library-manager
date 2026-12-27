@@ -31,8 +31,13 @@ class JdbcPolicyRepository implements PolicyRepository {
     public Optional<BorrowingPolicy> findApplicable(ReaderGroup g, DocType dt, OffsetDateTime at) {
         return jdbc.query("""
                 SELECT * FROM borrowing_policy WHERE reader_group = :g AND doc_type = :dt AND effective_from <= :at
-                ORDER BY version DESC LIMIT 1""", Map.of("g", g.name(), "dt", dt.name(), "at", at), JdbcPolicyRepository::map)
+                ORDER BY effective_from DESC, version DESC LIMIT 1""", Map.of("g", g.name(), "dt", dt.name(), "at", at), JdbcPolicyRepository::map)
                 .stream().findFirst();
+    }
+
+    @Override
+    public void lockScope(ReaderGroup g, DocType dt) {
+        jdbc.query("SELECT pg_advisory_xact_lock(hashtext(:k))", Map.of("k", g.name() + ":" + dt.name()), rs -> null);
     }
 
     @Override

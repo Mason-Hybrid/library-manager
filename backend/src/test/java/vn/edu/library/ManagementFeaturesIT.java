@@ -60,6 +60,7 @@ class ManagementFeaturesIT extends AbstractIT {
         var it = circulation.validateItem(readerId("SV005"), List.of(), "BS0202");
         circulation.borrow(readerId("SV005"), List.of(new ItemRef(it.copyId(), null)), "thuthu01");
         assertCode(() -> circulation.renew(loanOf("BS0202"), null, "thuthu01"), "RENEW_RESERVED");   // SV001 đang giữ phiếu đặt Cơ sở dữ liệu
+        assertCode(() -> circulation.renew(loanOf("BS0301"), readerId("SV003"), "sv003"), "RENEW_OVERDUE"); // phiếu quá hạn
     }
 
     @Test @DisplayName("UC-02 Thêm đầu sách, thêm bản sách; trùng mã bị từ chối; bản đang mượn không đổi trạng thái được")
@@ -72,6 +73,7 @@ class ManagementFeaturesIT extends AbstractIT {
         assertCode(() -> catalog.manageCopy(copyId("BS0301"), "L1", UsageMode.BORROWABLE, CopyStatus.AVAILABLE, STAFF), "IN_USE");
         catalog.manageCopy(copyId("BS0302"), "L2", UsageMode.BORROWABLE, CopyStatus.LOST, STAFF);
         assertThat(copyStatus("BS0302")).isEqualTo("LOST");
+        assertCode(() -> catalog.saveTitle(new BookTitle("T03", "978-604-1075", "Lập trình hướng đối tượng với Java", "Lê Quang Vinh", "NXB mẫu", 2021, DocType.TEXTBOOK, false), false, STAFF), "IN_USE");
         assertThat(count("SELECT count(*) FROM audit_log WHERE action LIKE 'CREATE_%' OR action LIKE 'UPDATE_COPY%'")).isEqualTo(3);
     }
 
@@ -97,6 +99,7 @@ class ManagementFeaturesIT extends AbstractIT {
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
         assertCode(() -> auth.createAccount("ab", "123", Role.LIBRARIAN, null, null, admin, "x"), "INVALID");
         assertCode(() -> auth.setActive(admin.accountId(), false, admin, "x"), "INVALID");
+        assertCode(() -> auth.createAccount("sv001_dup", "matkhau456", Role.READER, readerId("SV001"), "Trùng độc giả", admin, "127.0.0.1"), "DUPLICATE");
     }
 
     @Test @DisplayName("UC-12 Chỉ Quản trị vào được trang tài khoản và nhật ký kiểm toán")
