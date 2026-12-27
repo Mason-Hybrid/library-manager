@@ -386,7 +386,7 @@ export default function Layout() {
             <div>
               <span className="font-display text-[15px] font-semibold text-ink">Thư viện Đại học</span>
               <span className="mx-2 text-ink-muted">|</span>
-              <span>Phòng phục vụ bạn đọc: Thứ 2 - Thứ 7, 07:30 - 20:30</span>
+              <span>Phòng phục vụ bạn đọc: Thứ 2 - Thứ 6, 07:00 - 17:00</span>
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <span>Quầy mượn trả tầng 2 và tầng 3</span>
