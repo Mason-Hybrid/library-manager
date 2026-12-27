@@ -40,7 +40,7 @@ Chưa làm: chưa đọc trực tiếp tệp Excel nhị phân (.xlsx, hiện nh
 
 Repository đã có sẵn `Dockerfile.render` (đóng gói chung React build + Spring Boot trong 1 container) và `render.yaml` (Blueprint gồm PostgreSQL 16 miễn phí + Web Service có HTTPS tự động và healthcheck `/actuator/health`).
 
-1. Đẩy mã nguồn lên GitHub `NoName8434/library-manager`.
+1. Đẩy mã nguồn lên GitHub `Mason-Hybrid/library-manager`.
 2. Trên Render.com chọn **New > Blueprint**, trỏ tới repository này.
 3. Nhập biến bí mật `GEMINI_API_KEY` (tùy chọn) và nhấn **Apply**.
 4. Sau khi triển khai xong, Render cấp sẵn URL HTTPS công khai; Flyway tự chạy migration `V1` đến `V6` và nạp dữ liệu mẫu.
@@ -73,6 +73,7 @@ backend/src/main/java/vn/edu/library/
     history/      Lịch sử và nhật ký       IHistoryAuditService
     auth/         Xác thực và phân quyền   IAuthService
     migration/    Nhập dữ liệu CSV cũ      IMigrationService (MigrationImporter)
+    assistant/    Trợ lý AI (Gemini + RAG) ILibraryAssistantService
   shared/         thông báo MSG 01–23, xử lý lỗi, cấu hình
 backend/src/main/resources/db/migration/   V1 lược đồ (Bảng 3.25), V2 dữ liệu mẫu, V3 số ngày gia hạn, V4 thêm 2 phiếu quá hạn, V5 ràng buộc nhất quán, V6 lịch sử nhập dữ liệu
 frontend/src/pages/                        các màn hình ở Bảng 3.26
