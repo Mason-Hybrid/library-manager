@@ -33,13 +33,13 @@ public class GeminiClient {
     public GeminiClient(
         ObjectMapper mapper,
         @Value("${library.ai.api-key:}") String apiKey,
-        @Value("${library.ai.model:gemini-2.5-flash}") String model,
+        @Value("${library.ai.model:gemini-3.5-flash-lite}") String model,
         @Value("${library.ai.base-url:https://generativelanguage.googleapis.com/v1beta}") String baseUrl,
         @Value("${library.ai.timeout-seconds:15}") int timeoutSeconds
     ) {
         this.mapper = mapper;
         this.apiKey = apiKey == null ? "" : apiKey.trim();
-        this.model = (model == null || model.isBlank()) ? "gemini-2.5-flash" : model.trim();
+        this.model = (model == null || model.isBlank()) ? "gemini-3.5-flash-lite" : model.trim();
         this.baseUrl = (baseUrl == null || baseUrl.isBlank())
             ? "https://generativelanguage.googleapis.com/v1beta"
             : baseUrl.trim().replaceAll("/+$", "");
@@ -75,7 +75,8 @@ public class GeminiClient {
         try {
             HttpResponse<String> res = httpClient.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (res.statusCode() < 200 || res.statusCode() >= 300) {
-                log.warn("Gemini API tra ma HTTP {} (model={})", res.statusCode(), model);
+                String detail = extractErrorDetail(res.body());
+                log.warn("Gemini API tra ma HTTP {} (model={}): {}", res.statusCode(), model, detail);
                 throw new GeminiCallException("Gemini API trả mã HTTP " + res.statusCode());
             }
             return extractJsonFromResponse(res.body());
@@ -118,7 +119,7 @@ public class GeminiClient {
 
         ObjectNode genCfg = root.putObject("generationConfig");
         genCfg.put("temperature", 0.3);
-        genCfg.put("maxOutputTokens", 1536);
+        genCfg.put("maxOutputTokens", 2048);
         genCfg.put("responseMimeType", "application/json");
         if (model.contains("2.5")) {
             genCfg.putObject("thinkingConfig").put("thinkingBudget", 0);
@@ -180,6 +181,21 @@ public class GeminiClient {
             return node;
         } catch (IOException e) {
             throw new GeminiCallException("Không phân tích được JSON từ Gemini.", e);
+        }
+    }
+
+    private String extractErrorDetail(String responseBody) {
+        if (responseBody == null || responseBody.isBlank()) {
+            return "";
+        }
+        try {
+            JsonNode err = mapper.readTree(responseBody).path("error");
+            String status = err.path("status").asText("");
+            String message = err.path("message").asText("").replaceAll("\\s+", " ").trim();
+            String combined = status.isEmpty() ? message : (message.isEmpty() ? status : status + " - " + message);
+            return combined.length() > 220 ? combined.substring(0, 220) : combined;
+        } catch (IOException ignored) {
+            return "";
         }
     }
 

@@ -16,7 +16,7 @@ import vn.edu.library.modules.catalog.service.ICatalogService;
 class GeminiClientTest {
     private final ObjectMapper mapper = new ObjectMapper();
     private final GeminiClient client = new GeminiClient(
-        mapper, "", "gemini-2.5-flash", "https://generativelanguage.googleapis.com/v1beta", 10
+        mapper, "", "gemini-3.5-flash-lite", "https://generativelanguage.googleapis.com/v1beta", 10
     );
 
     @Test

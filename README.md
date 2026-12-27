@@ -21,20 +21,20 @@ PostgreSQL 16, Nginx, Docker Compose.
 | UC-11 | Kiểm tra 6 tiêu chí chất lượng dữ liệu và nhập tệp CSV cũ (đầu sách, bản sách, độc giả), tải mẫu và báo cáo lỗi, lưu lịch sử nhập và ghi nhật ký kiểm toán | Nhập dữ liệu cũ |
 | (FR-08) | Trang tổng quan cho Nhân viên và Quản lý: số bản theo trạng thái, phiếu quá hạn, giao dịch gần nhất, kết quả đối soát | Tổng quan |
 | UC-10 | Đăng nhập, đăng xuất, 4 vai trò, mật khẩu băm bcrypt, phiên hết hạn sau 30 phút không thao tác, nhật ký đăng nhập | Đăng nhập |
-| AI | Trợ lý AI (Google Gemini 2.5 Flash + RAG dữ liệu PostgreSQL thật, có chế độ dự phòng cục bộ): gợi ý sách còn bản, giải đáp quy định mượn trả, kiểm tra phiếu cá nhân và gợi ý phân loại đầu sách khi biên mục | Trợ lý AI (`/tro-ly-ai`), Sách và bản sách |
+| AI | Trợ lý AI (Google Gemini 3.5 Flash-Lite + RAG dữ liệu PostgreSQL thật, có chế độ dự phòng cục bộ): gợi ý sách còn bản, giải đáp quy định mượn trả, kiểm tra phiếu cá nhân và gợi ý phân loại đầu sách khi biên mục | Trợ lý AI (`/tro-ly-ai`), Sách và bản sách |
 
 Mọi thao tác quản lý ở UC-02, UC-03, UC-09, UC-11, UC-12 đều ghi nhật ký kiểm toán (người làm, thời điểm, địa chỉ IP).
 
 Chưa làm: chưa đọc trực tiếp tệp Excel nhị phân (.xlsx, hiện nhập qua CSV xuất từ Excel), chưa cài Uptime Kuma và mã hóa bản sao lưu ngoài máy chủ.
 
-## Trợ lý AI (Google Gemini 2.5 Flash + RAG)
+## Trợ lý AI (Google Gemini 3.5 Flash-Lite + RAG)
 
 - Mô-đun `modules/assistant/` chỉ đọc dữ liệu qua các giao diện công khai (`ICatalogService`, `IBorrowingPolicyService`, `ICirculationService`, `IReservationService`), không tạo phụ thuộc vòng.
 - API:
   + `GET /api/assistant/status`: trả trạng thái kết nối Gemini hay chế độ dự phòng cục bộ.
   + `POST /api/assistant/chat`: nhận câu hỏi và lịch sử 6 lượt gần nhất; đối chiếu danh mục sách, số bản còn lại, vị trí giá sách, quy định mượn trả và phiếu cá nhân (nếu đã đăng nhập). Mọi mã `titleId` do AI đề xuất đều được lọc kiểm tra lại với PostgreSQL trước khi hiển thị.
   + `POST /api/assistant/suggest-title` (`LIBRARIAN`, `MANAGER`, `ADMIN`): gợi ý loại tài liệu (`TEXTBOOK`/`REFERENCE`), tóm tắt, từ khóa và vị trí kệ thật khi thêm/sửa đầu sách.
-- Cấu hình qua biến môi trường: `GEMINI_API_KEY` (tạo miễn phí tại Google AI Studio) và `GEMINI_MODEL` (mặc định `gemini-2.5-flash`). Nếu chưa cấu hình hoặc kết nối Gemini gián đoạn, hệ thống tự chuyển sang `LocalLibraryAdvisor` trên dữ liệu thật.
+- Cấu hình qua biến môi trường: `GEMINI_API_KEY` (tạo miễn phí tại Google AI Studio) và `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`). Nếu chưa cấu hình hoặc kết nối Gemini gián đoạn, hệ thống tự chuyển sang `LocalLibraryAdvisor` trên dữ liệu thật.
 
 ## Triển khai công khai trên Render.com
 
