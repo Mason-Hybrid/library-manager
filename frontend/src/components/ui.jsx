@@ -305,9 +305,9 @@ export function Modal({ title, onClose, children, footer, wide = false, onSubmit
 
   const inner = (
     <>
-      <div className="px-6 py-5">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">{children}</div>
       {footer && (
-        <div className="flex flex-wrap justify-end gap-2 rounded-b-[4px] border-t border-rule bg-canvas/80 px-6 py-4">
+        <div className="flex flex-none flex-wrap justify-end gap-2 rounded-b-[4px] border-t border-rule bg-canvas/80 px-6 py-3.5">
           {footer}
         </div>
       )}
@@ -315,7 +315,7 @@ export function Modal({ title, onClose, children, footer, wide = false, onSubmit
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-[#0D0F11]/55 backdrop-blur-[2px]" onClick={onClose} />
       <div
         ref={panelRef}
@@ -323,13 +323,13 @@ export function Modal({ title, onClose, children, footer, wide = false, onSubmit
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`fade-in relative w-full rounded-[4px] border border-ink/35 bg-surface shadow-modal focus:outline-none ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
+        className={`fade-in relative flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-hidden rounded-[4px] border border-ink/35 bg-surface shadow-modal focus:outline-none ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
       >
-        <div className="flex items-center justify-between border-b border-ink/15 bg-canvas/60 px-6 py-4">
-          <h2 className="font-display text-[22px] font-semibold text-ink">{title}</h2>
+        <div className="flex flex-none items-center justify-between border-b border-ink/15 bg-canvas/60 px-6 py-3.5">
+          <h2 className="font-display text-[21px] font-semibold text-ink">{title}</h2>
           <button type="button" className="btn-icon" aria-label="Đóng" onClick={onClose}><X className="h-4 w-4" /></button>
         </div>
-        {onSubmit ? <form onSubmit={onSubmit} noValidate={false}>{inner}</form> : inner}
+        {onSubmit ? <form onSubmit={onSubmit} noValidate={false} className="flex min-h-0 flex-1 flex-col">{inner}</form> : inner}
       </div>
     </div>
   );

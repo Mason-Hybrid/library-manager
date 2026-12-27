@@ -180,7 +180,7 @@ export default function SearchPage() {
               onChange={setDraftQ}
               onSubmit={() => updateParams({ q: draftQ })}
               submitLabel="Tìm"
-              placeholder="Tên sách, tác giả, ISBN... (nhấn /)"
+              placeholder="Tìm tên sách, tác giả, ISBN..."
               ariaLabel="Từ khóa tìm kiếm"
               inputClassName="h-10 sm:h-12 border-ink/40 bg-surface text-[14px] sm:text-[15px]"
             />
@@ -207,7 +207,7 @@ export default function SearchPage() {
                 );
               })}
             </div>
-            <label className="mb-0 inline-flex min-h-[34px] cursor-pointer items-center gap-2 rounded-[2px] bg-[#142030]/70 px-3 py-1 text-[12.5px] font-medium text-[#F2F2EE] select-none border border-white/30">
+            <label className="mb-0 inline-flex min-h-[34px] cursor-pointer items-center gap-2 rounded-[2px] bg-[#142030]/85 px-3 py-1 text-[12.5px] font-medium text-[#F2F2EE] select-none border border-white/30">
               <input
                 type="checkbox"
                 checked={onlyAvailable}
@@ -579,25 +579,25 @@ export default function SearchPage() {
               </div>
 
               <dl className="mt-4 divide-y divide-rule border-y border-rule text-[13.5px]">
-                <div className="flex justify-between gap-4 py-2">
-                  <dt className="text-ink-muted flex-none">Tác giả</dt>
-                  <dd className="text-right font-medium text-ink">{detailRow.title.authors}</dd>
+                <div className="grid grid-cols-[120px_1fr] gap-3 py-2">
+                  <dt className="text-ink-muted">Tác giả</dt>
+                  <dd className="text-left font-medium text-ink">{detailRow.title.authors}</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-2">
-                  <dt className="text-ink-muted flex-none">Nhà xuất bản</dt>
-                  <dd className="text-right text-ink">{detailRow.title.publisher || '-'}</dd>
+                <div className="grid grid-cols-[120px_1fr] gap-3 py-2">
+                  <dt className="text-ink-muted">Nhà xuất bản</dt>
+                  <dd className="text-left text-ink">{detailRow.title.publisher || '-'}</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-2">
-                  <dt className="text-ink-muted flex-none">Năm xuất bản</dt>
-                  <dd className="text-right font-mono tabular text-ink">{detailRow.title.publishYear || '-'}</dd>
+                <div className="grid grid-cols-[120px_1fr] gap-3 py-2">
+                  <dt className="text-ink-muted">Năm xuất bản</dt>
+                  <dd className="text-left font-mono tabular text-ink">{detailRow.title.publishYear || '-'}</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-2">
-                  <dt className="text-ink-muted flex-none">ISBN</dt>
-                  <dd className="text-right font-mono tabular text-ink whitespace-nowrap">{detailRow.title.isbn || '-'}</dd>
+                <div className="grid grid-cols-[120px_1fr] gap-3 py-2">
+                  <dt className="text-ink-muted">ISBN</dt>
+                  <dd className="text-left font-mono tabular text-ink whitespace-nowrap">{detailRow.title.isbn || '-'}</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-2">
-                  <dt className="text-ink-muted flex-none">Vị trí</dt>
-                  <dd className="text-right text-ink-secondary">{formatLocations(detailRow.locations)}</dd>
+                <div className="grid grid-cols-[120px_1fr] gap-3 py-2">
+                  <dt className="text-ink-muted">Vị trí</dt>
+                  <dd className="text-left text-ink-secondary">{formatLocations(detailRow.locations)}</dd>
                 </div>
               </dl>
             </div>

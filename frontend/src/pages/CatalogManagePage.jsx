@@ -53,6 +53,7 @@ export default function CatalogManagePage() {
   const [msg, setMsg] = useState(null);
   const [aiSuggest, setAiSuggest] = useState(null);
   const [aiBusy, setAiBusy] = useState(false);
+  const [prevDocType, setPrevDocType] = useState(null);
 
   const load = () => {
     setStatus((s) => (s === 'ready' ? s : 'loading'));
@@ -168,6 +169,7 @@ export default function CatalogManagePage() {
       });
       setAiSuggest(res);
       if (res.docType === 'TEXTBOOK' || res.docType === 'REFERENCE') {
+        setPrevDocType(edit.data.docType);
         setEdit((prev) => (prev ? { ...prev, data: { ...prev.data, docType: res.docType } } : prev));
       }
     } catch (ex) {
@@ -192,7 +194,7 @@ export default function CatalogManagePage() {
               <MapPin className="h-4 w-4" />
               Vị trí lưu trữ
             </button>
-            <button type="button" className="btn-pri" onClick={() => { setModalErr(null); setAiSuggest(null); setEdit({ isNew: true, data: { ...EMPTY } }); }}>
+            <button type="button" className="btn-pri" onClick={() => { setModalErr(null); setAiSuggest(null); setPrevDocType(null); setEdit({ isNew: true, data: { ...EMPTY } }); }}>
               <BookPlus className="h-4 w-4" />
               Thêm đầu sách
             </button>
@@ -215,66 +217,36 @@ export default function CatalogManagePage() {
       {edit && (
         <Modal
           title={edit.isNew ? 'Thêm đầu sách' : `Sửa đầu sách ${edit.data.titleId}`}
-          onClose={() => setEdit(null)}
+          onClose={() => { setAiSuggest(null); setPrevDocType(null); setEdit(null); }}
           onSubmit={saveTitle}
           wide
           footer={
             <>
-              <button type="button" className="btn" onClick={() => setEdit(null)}>Hủy</button>
+              <button type="button" className="btn" onClick={() => { setAiSuggest(null); setPrevDocType(null); setEdit(null); }}>Hủy</button>
               <button type="submit" className="btn-pri" disabled={busy}>{busy ? 'Đang lưu...' : 'Lưu đầu sách'}</button>
             </>
           }
         >
-          <Msg m={modalErr} className="mb-4 mt-0" onClose={() => setModalErr(null)} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div><label htmlFor="f-titleId">Mã sách</label><input required className="input font-mono" disabled={!edit.isNew} {...f('titleId')} /></div>
-            <div><label htmlFor="f-docType">Loại tài liệu</label><select className="input" {...f('docType')}><option value="TEXTBOOK">Giáo trình</option><option value="REFERENCE">Tham khảo</option></select></div>
-            <div className="sm:col-span-2"><label htmlFor="f-title">Tên sách</label><input required className="input" {...f('title')} /></div>
-            <div className="sm:col-span-2"><label htmlFor="f-authors">Tác giả</label><input required className="input" {...f('authors')} /></div>
-            <div><label htmlFor="f-isbn">ISBN</label><input className="input font-mono" {...f('isbn')} /></div>
-            <div><label htmlFor="f-publisher">Nhà xuất bản</label><input className="input" {...f('publisher')} /></div>
-            <div><label htmlFor="f-publishYear">Năm xuất bản</label><input type="number" min="1900" max="2100" className="input font-mono" {...f('publishYear')} /></div>
-            <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 rounded-[3px] border border-ink/15 bg-subtle/50 px-3.5 py-2.5">
-              <div className="text-[12.5px] text-ink-secondary">
-                Tự động phân loại Giáo trình/Tham khảo, tóm tắt nội dung và gợi ý kệ lưu trữ từ tên sách.
-              </div>
-              <button
-                type="button"
-                className="btn btn-sm"
-                disabled={aiBusy || !edit.data.title.trim()}
-                onClick={suggestByAi}
-              >
-                <Sparkles className="h-3.5 w-3.5 text-brand" />
-                {aiBusy ? 'Đang phân tích...' : 'Gợi ý phân loại bằng AI'}
-              </button>
+          <Msg m={modalErr} className="mb-3 mt-0" onClose={() => setModalErr(null)} />
+          <div className="grid gap-3 sm:grid-cols-6">
+            <div className="sm:col-span-2">
+              <label htmlFor="f-titleId">Mã sách <span className="text-danger">*</span></label>
+              <input required className="input font-mono" disabled={!edit.isNew} {...f('titleId')} />
             </div>
-            {aiSuggest && (
-              <div className="sm:col-span-2 rounded-[3px] border border-ok-border bg-ok-bg px-3.5 py-3 text-[13px] text-ink space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-ok">
-                    Gợi ý đã áp dụng: {aiSuggest.docType === 'TEXTBOOK' ? 'Giáo trình' : 'Tham khảo'}
-                  </span>
-                  <span className="font-mono text-[11px] text-ink-muted">{aiSuggest.provider} · {aiSuggest.model}</span>
-                </div>
-                <p className="text-ink-secondary">{aiSuggest.summary}</p>
-                {aiSuggest.shelfHint && (
-                  <p className="text-[12.5px] text-ink-secondary">Kệ đề xuất: <span className="code">{aiSuggest.shelfHint}</span></p>
-                )}
-                {aiSuggest.keywords?.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {aiSuggest.keywords.map((kw) => <span key={kw} className="tag">{kw}</span>)}
-                  </div>
-                )}
-                {aiSuggest.notice && <p className="text-[11.5px] text-brass">{aiSuggest.notice}</p>}
-              </div>
-            )}
+            <div className="sm:col-span-2">
+              <label htmlFor="f-docType">Loại tài liệu</label>
+              <select className="input" {...f('docType')}>
+                <option value="TEXTBOOK">Giáo trình</option>
+                <option value="REFERENCE">Tham khảo</option>
+              </select>
+            </div>
             {(() => {
               const hasInUse = !edit.isNew && rows
                 .find((r) => r.title.titleId === edit.data.titleId)?.copies
                 .some((c) => c.copy.status === 'RESERVED' || c.copy.status === 'BORROWED');
               return (
-                <div className="mt-5">
-                  <label className={`flex items-center gap-2 text-[14px] text-ink mb-0 ${hasInUse && edit.data.active ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}>
+                <div className="sm:col-span-2 flex flex-col justify-end pb-2">
+                  <label className={`flex items-center gap-2 text-[13.5px] text-ink mb-0 ${hasInUse && edit.data.active ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}>
                     <input
                       type="checkbox"
                       className="h-4 w-4 accent-[#1E3A5F]"
@@ -285,13 +257,82 @@ export default function CatalogManagePage() {
                     Đang lưu hành
                   </label>
                   {hasInUse && edit.data.active && (
-                    <p className="mt-1 text-[11.5px] text-ink-muted">
-                      Đầu sách đang có bản giữ chỗ hoặc đang mượn nên chưa thể ngừng lưu hành.
+                    <p className="mt-1 text-[11px] text-ink-muted">
+                      Đang có bản giữ chỗ hoặc đang mượn.
                     </p>
                   )}
                 </div>
               );
             })()}
+            <div className="sm:col-span-6">
+              <label htmlFor="f-title">Tên sách <span className="text-danger">*</span></label>
+              <input required className="input" {...f('title')} />
+            </div>
+            <div className="sm:col-span-6">
+              <label htmlFor="f-authors">Tác giả <span className="text-danger">*</span></label>
+              <input required className="input" {...f('authors')} />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="f-isbn">ISBN</label>
+              <input className="input font-mono" {...f('isbn')} />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="f-publisher">Nhà xuất bản</label>
+              <input className="input" {...f('publisher')} />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="f-publishYear">Năm xuất bản</label>
+              <input type="number" min="1900" max="2100" className="input font-mono" {...f('publishYear')} />
+            </div>
+            <div className="sm:col-span-6 flex items-center justify-between gap-3 rounded-[3px] border border-ink/15 bg-subtle/50 px-3.5 py-2">
+              <span className="text-[12.5px] text-ink-secondary truncate">
+                Gợi ý loại tài liệu, kệ và từ khóa biên mục từ tên sách.
+              </span>
+              <button
+                type="button"
+                className="btn btn-sm flex-none"
+                disabled={aiBusy || !edit.data.title.trim()}
+                onClick={suggestByAi}
+              >
+                <Sparkles className="h-3.5 w-3.5 text-brand" />
+                {aiBusy ? 'Đang phân tích...' : 'Gợi ý phân loại bằng AI'}
+              </button>
+            </div>
+            {aiSuggest && (
+              <div className="sm:col-span-6 rounded-[3px] border border-ok-border bg-ok-bg px-3.5 py-2.5 text-[12.5px] text-ink space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-ok">
+                      Đã áp dụng loại tài liệu: {aiSuggest.docType === 'TEXTBOOK' ? 'Giáo trình' : 'Tham khảo'}
+                    </span>
+                    {prevDocType && prevDocType !== aiSuggest.docType && (
+                      <button
+                        type="button"
+                        className="text-[11.5px] font-semibold text-brand underline underline-offset-2 cursor-pointer"
+                        onClick={() => {
+                          setEdit((prev) => (prev ? { ...prev, data: { ...prev.data, docType: prevDocType } } : prev));
+                          setPrevDocType(null);
+                        }}
+                      >
+                        Hoàn tác
+                      </button>
+                    )}
+                  </div>
+                  <span className="font-mono text-[11px] text-ink-muted">{aiSuggest.provider} · {aiSuggest.model}</span>
+                </div>
+                <div className="text-[11px] font-medium text-ink-muted">Tham khảo biên mục (chỉ xem trước):</div>
+                <p className="text-ink-secondary leading-snug">{aiSuggest.summary}</p>
+                {aiSuggest.shelfHint && (
+                  <p className="text-[12px] text-ink-secondary">Kệ đề xuất: <span className="code">{aiSuggest.shelfHint}</span></p>
+                )}
+                {aiSuggest.keywords?.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {aiSuggest.keywords.map((kw) => <span key={kw} className="tag">{kw}</span>)}
+                  </div>
+                )}
+                {aiSuggest.notice && <p className="text-[11.5px] text-brass">{aiSuggest.notice}</p>}
+              </div>
+            )}
           </div>
         </Modal>
       )}
